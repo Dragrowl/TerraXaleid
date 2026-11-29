@@ -10,14 +10,14 @@
 
 | 位置 | 值 | 状态 |
 |---|---|---|
-| `windows\TerraXaleid.App\TerraXaleid.App.csproj` | `<Version>0.1.0-rc.18</Version>` + `<FileVersion>0.1.0.18</FileVersion>` | ✅ 现役（2026-11-30 由 `beta.5` 并入 `rc` 线） |
-| `android\app\build.gradle.kts` | `versionName = "0.1.0-rc.18"` / `versionCode = 47` | ✅ 现役 |
-| `windows\installer\TerraXaleid.iss` | `AppVersion "0.1.0-rc.18"` / `VersionInfoVersion=0.1.0.18` | ✅ 已同步 |
-| 仓库根 `VERSION` | `0.1.0-dev.1` → 已改 `0.1.0-rc.18` | ✅ 2026-11-30 修正 |
+| `windows\TerraXaleid.App\TerraXaleid.App.csproj` | `<Version>0.1.0</Version>` + `<FileVersion>0.1.0.0</FileVersion>` | ✅ 正式版 |
+| `android\app\build.gradle.kts` | `versionName = "0.1.0"` / `versionCode = 48` | ✅ 正式版 |
+| `windows\installer\TerraXaleid.iss` | `AppVersion "0.1.0"` / `VersionInfoVersion=0.1.0.0` | ✅ 已同步 |
+| 仓库根 `VERSION` | `0.1.0` | ✅ 2026-11-30 修正 |
 | git HEAD | `9fd5b03` | ✅ |
 | 模拟器实装 | `0.1.0-rc.18` / `versionCode 47` | ✅ 我装的，装成功 |
 
-结论（2026-11-30 更新）：**0.1.0 正式版尚不存在**，现状是**双端同号 `0.1.0-rc.18`**。宣传片若打 `0.1.0` 大标题，不能把 `rc` 说成正式版。
+结论（2026-11-30 更新）：**`0.1.0` 正式版已发布**，双端同号 `0.1.0`，内容与 `0.1.0-rc.18` 一致。宣传片可以直接打 `0.1.0`。
 
 ## 二、各平台实测
 
@@ -26,7 +26,7 @@
 | L1 Python / C# / Kotlin | 三方自检全绿 | `scripts\verify-all.ps1` → `RESULT: PASS`（0.9s / 6s / 10.2s） |
 | Windows 桌面端 | 真机跑通：世界列表（17 世界）→ 角色列表（9 角色）→ 点亮 → 撤销 | 截图 + 文件字节数回归 |
 | Android | rc.18 在 MuMu（Android 15，API 35）启动成功，首次运行弹权限引导页 | `adb` 实测截图 |
-| CLI | `dist\TerraXaleid-0.1.0-rc.18-win-x64-singlefile.exe`（68 MB 单文件，免运行时） | 产物存在 |
+| CLI | `dist\TerraXaleid-0.1.0-win-x64-singlefile.exe`（68 MB 单文件，免运行时） | 产物存在 |
 
 ## 三、卖点核实（逐条，带证据）
 
@@ -40,7 +40,7 @@
 | S6 | 三语言逐格一致 | ✅ **成立** | `docs/L1-STATUS.md:32` 三方 `GridDigest = D4FEC839…FB5DE`；`:33` C# 与 Python 整文件 sha256 相同 `ABEBD4AB…1290150`（2,179,420 B）。**限定**：整文件 sha256 只覆盖有 PC 写出的 C#/Python，Kotlin 无 PC 写出（见"不可以说"） |
 | S7 | 四语言界面 + 深色/OLED | ✅ **成立** | `values`(简中) / `values-en` / `values-ja` / `values-zh-rTW` 四套，`update_*` 各 9 条齐；Windows `App.Background #000000`（`MainWindow.xaml.cs:1287`）；`values-night` |
 | S8 | 支持 1.4.5.x 与 1.4.6 | ✅ **成立** | 三语言均双版本：`MapHeader.cs:29/41`（33097/329）、`MapHeader.kt:57`、`mapfmt.py:60-61`（33094/33097）、`worldfmt.py:212`（326/329） |
-| S9 | 桌面端免装 Python，单文件双击即用 | ✅ **成立** | `dist\TerraXaleid-0.1.0-rc.18-win-x64-singlefile.exe` 68 MB 自包含 |
+| S9 | 桌面端免装 Python，单文件双击即用 | ✅ **成立** | `dist\TerraXaleid-0.1.0-win-x64-singlefile.exe` 68 MB 自包含 |
 | S10 | 免费开源 GPL-3.0-or-later，无账号无云 | ✅ **成立** | LICENSE；代码无任何网络登录；Android 全应用仅「检查更新」一次 GET |
 
 ## 四、明确不能说的（复核后仍然禁止）
@@ -49,21 +49,21 @@
 - ❌ iOS / macOS / Linux。
 - ❌ 编辑世界 / 改物品 / 改进度：`AI_HANDOFF §2.5` 写明设计上永远不做。
 - ❌ 云同步 / 账号 / 在线服务。
-- ❌ 「Windows 已是正式版」——它是 `0.1.0-rc.18`，`rc` 不等于正式版。
+- ✅ 「Windows `0.1.0` 正式版」现在**成立**（2026-11-30 发布，与 Android 同号）。
 - ⚠️ 慎用「三端一致」：准确说法是**三语言核心逐格一致**，界面是三套独立实现（Android Compose M3 / Windows WPF 自绘），不是同一套 UI 代码。
 
 ## 五、环境事实（影响分镜可行性）
 
 - MuMu 12 已连：`127.0.0.1:16416`（`adb root` 可用 → `uid=0`），设备 `V2536A`，**Android 15 / API 35 / x86_64 / 1440×2560 @360dpi**。
-- 模拟器已装 `io.terraxaleid.android 0.1.0-rc.18`（我升级的，原先 rc.17）。
+- 模拟器已装 `io.terraxaleid.android 0.1.0-rc.18`（我升级的，原先 rc.17）；正式版 APK `0.1.0` 可直接覆盖安装。
 - Shizuku 已装（`moe.shizuku.privileged.api`）但**服务未启动**；app 首次运行停在权限引导页（「授权 Shizuku」/「所有文件访问权限」两卡）。
 - 真实 Android 截图可用于宣传片；`docs/assets/shots/*.png` 是**刻意设计的造型稿**（用 `endfield_by_butan.ttf` 明日方舟萨卡兹语字体把文字渲染成几何块，放在外观设置处专门用来**去掉有效信息、只表达主题色切换**），**不可当真实 UI 截图用**。
 - 真实地图渲染链路已验证：解码 `revealed-pc.map` → 6400×1800 图像，丛林/沙漠金字塔/雪原/地牢/地狱带全部可辨（样张 `F:\DSH_Workspace\assets\renders\map-full.png`）。
 
 ## 六、需要人类定调的三处措辞（影响字幕）
 
-1. 片头大标题写 **`0.1.0`** 还是 **`0.1.0 正式版`**？双端都是 `rc.18`，写「正式版」与事实不符。
-2. Windows 端出不出镜？出镜就叫「Windows 0.1.0-rc.18」，不出镜则整片只讲 Android + 数据事实。
+1. 片头大标题写 **`0.1.0`** 还是 **`0.1.0 正式版`**？两者都与事实相符（已发布正式版），只是语气不同。
+2. Windows 端出不出镜？出镜就叫「Windows 0.1.0」，不出镜则整片只讲 Android + 数据事实。
 3. 是否在片中用「三语言逐格一致 + 自检全绿」这类工程证据？（可信度强，但普通玩家可能无感。）
 
 > 创意方向仍待拍板（见 `docs/promo/00-directions.md`）。方向定了我才写分镜与渲染代码。

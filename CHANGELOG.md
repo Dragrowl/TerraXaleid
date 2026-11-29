@@ -11,6 +11,22 @@
 - `dist/` 文件名只带 `versionName`（`TerraXaleid-0.1.0-dev.N.apk`），不带 `-release`、`-shizuku` 之类定语；
   构建类型与改动内容进提交信息、git tag 和本文件。
 
+## [0.1.0] - 2026-11-30
+
+**首个正式版：Windows `0.1.0` / Android `0.1.0`。功能与 `0.1.0-rc.18` 完全一致，只改版本号。**
+
+- **两端同号**：`TerraXaleid.App.csproj` / `TerraXaleid.iss` / `android/app/build.gradle.kts` 全部为 `0.1.0`（`versionCode 48`，`FileVersion` / `VersionInfoVersion` = `0.1.0.0`）；根 `VERSION`、`kotlin/build.gradle.kts` 同步。
+- **产物**（`dist/`，文件名只带 versionName）：
+  - `TerraXaleid-0.1.0.apk` —— Android 8.0+（arm64-v8a / x86_64 同一个包），读写存档走 Shizuku。
+  - `TerraXaleid-0.1.0-win-x64-setup.exe` —— Windows 10/11 x64，逐用户安装，不需要管理员。
+  - `TerraXaleid-0.1.0-win-x64-singlefile.exe` —— 自包含单文件，免运行时，双击即用。
+- **发布标记**：这次是**正式版**（Release 不再标 prerelease）。`0.1.0-rc.1`–`rc.18` 与 `0.1.0-beta.1`–`beta.5` 全部保留为 prerelease。
+- **检查更新的行为**（本版未改代码，只说明现状）：
+  - Windows 端走 `https://api.github.com/repos/Dragrowl/TerraXaleid/releases/latest`，GitHub 的 `/latest` 只返回非 prerelease 的最新一条，所以**天然跳过预发布版**；这条正式版发布后它开始有正确结果（此前全是 prerelease，`/latest` 恒 404）。
+  - Android 端走 `releases?per_page=4` 取**第一条非 draft**，读的是 `tag_name`：它**不看** `prerelease` 字段，靠「正式版永远最新」这一事实得到正确结果；若将来出现比正式版更新的 `rc`，它会把 `rc` 当成新版本。
+- **README 徽章**：`shields.io/github/v/release` 去掉 `include_prereleases`，只显示正式版。
+- **文档同步**：`README.md` / `README_EN.md` / `AGENTS.md` / `docs/ARCHITECTURE.md` / `docs/INDEX.md` 的版本号与「Windows 🚧 图形界面可用」状态一起改成 `0.1.0` 正式版。
+
 ## [0.1.0-rc.18] - 2026-11-30
 
 **Windows `0.1.0-rc.18` / Android `0.1.0-rc.18`：修 PC 地图地狱带背景色；Windows 版本号并入 `rc` 线，双端同号；Windows 发布形态收成两个文件。**

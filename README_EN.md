@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-blue?style=for-the-badge" alt="GPL-3.0-or-later"></a>
-  <a href="https://github.com/Dragrowl/TerraXaleid/releases"><img src="https://img.shields.io/github/v/release/Dragrowl/TerraXaleid?include_prereleases&style=for-the-badge&label=release&color=2E7D32&cacheSeconds=60" alt="release"></a>
+  <a href="https://github.com/Dragrowl/TerraXaleid/releases"><img src="https://img.shields.io/github/v/release/Dragrowl/TerraXaleid?style=for-the-badge&label=release&color=2E7D32&cacheSeconds=60" alt="release"></a>
   <a href="#build--verify"><img src="https://img.shields.io/badge/selftest-PASS-2E7D32?style=for-the-badge" alt="selftest"></a>
   <a href="#build--verify"><img src="https://img.shields.io/badge/L1-python%20%7C%20csharp%20%7C%20kotlin-8957E5?style=for-the-badge" alt="L1 three languages"></a>
 </p>
@@ -24,7 +24,7 @@ The core is pure data processing: bytes in, bytes out, never touching the game p
 | Platform | State | Notes |
 |---|---|---|
 | **Android** | ✅ available | Compose (Material 3) UI, reads and writes through Shizuku; install the APK from Releases |
-| **Windows** | 🚧 GUI available (`0.1.0-rc.18`) | WPF desktop app: world list → tick → reveal, with undo, backup restore, dark variants and four languages; `terraxaleid-cli` stays for batch work and self-tests |
+| **Windows** | ✅ Available (`0.1.0`) | WPF desktop app: world list → tick → reveal, with undo, backup restore, dark variants and four languages; `terraxaleid-cli` stays for batch work and self-tests |
 | L1 core | ✅ done in three languages | Python / C# / Kotlin agree tile-for-tile (identical `decoded-grid sha256`); both UIs sit on it |
 
 
@@ -74,7 +74,7 @@ The GUI and the command line both live in `windows/` and share `TerraXaleid.Core
 
 ### GUI
 
-Grab `TerraXaleid-0.1.0-rc.18-win-x64-singlefile.exe` (single file, no runtime, double-click to run - nothing to unzip or install) or `TerraXaleid-0.1.0-rc.18-win-x64-setup.exe` (per-user, no admin, goes to `%LOCALAPPDATA%\Programs\TerraXaleid` with Start-menu and uninstall entries). Those two files are the entire Windows release. It reads and writes `%USERPROFILE%\Documents\My Games\Terraria` directly - no adb, no Shizuku.
+Grab `TerraXaleid-0.1.0-win-x64-singlefile.exe` (single file, no runtime, double-click to run - nothing to unzip or install) or `TerraXaleid-0.1.0-win-x64-setup.exe` (per-user, no admin, goes to `%LOCALAPPDATA%\Programs\TerraXaleid` with Start-menu and uninstall entries). Those two files are the entire Windows release. It reads and writes `%USERPROFILE%\Documents\My Games\Terraria` directly - no adb, no Shizuku.
 
 - **Reveal**: world list -> card -> characters -> tick -> **Reveal**. The old `.map` becomes `.map.bak` (then `.bak.1`, `.bak.2` on later writes).
 - **Undo**: after a reveal the footer shows **Undo**, which deletes the new maps and rolls the `.bak` chain back.

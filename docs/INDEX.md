@@ -18,7 +18,7 @@
 
 1. 想理解「为什么地图长这样」→ `ARCHITECTURE.md` 的「六条不变量」。
 2. 想核对某个实现或某个坑 → `L1-STATUS.md`。
-3. 想加一个平台（Windows 图形界面已可用，见 `0.1.0-rc.18`）→ `ARCHITECTURE.md` 的 L2/L3。
+3. 想加一个平台（Windows 图形界面已可用，见 `0.1.0`）→ `ARCHITECTURE.md` 的 L2/L3。
 4. 想提交改动 → `CONTRIBUTING.md`，然后 `scripts\verify-all.ps1` 必须全绿。
 5. 想提 PR → 上面第 4 条走完，再看 [`CONTRIBUTING.md`](CONTRIBUTING.md) 的「提 PR」一节。
 

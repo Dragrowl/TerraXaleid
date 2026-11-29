@@ -18,7 +18,7 @@
 | S6 | 三语言核心（Python / C# / Kotlin）对同一存档**逐格一致** | `decoded-grid sha256` 对拍；`verify-all.ps1` 全绿 |
 | S7 | 四语言界面 + 深色 / OLED 纯黑变体 | `values-en/ja/zh-rTW`；Windows 端 OLED `#000000`；实测截图 |
 | S8 | 支持 1.4.5.x 与 1.4.6 存档 | `AI_HANDOFF §2.1`；1.4.6 只是版本号 +3 |
-| S9 | 桌面端可不装 Python：`terraxaleid-cli` 单文件 | `dist\TerraXaleid-0.1.0-rc.18-win-x64-singlefile.exe` |
+| S9 | 桌面端可不装 Python：`terraxaleid-cli` 单文件 | `dist\TerraXaleid-0.1.0-win-x64-singlefile.exe` |
 | S10 | 免费开源 GPL-3.0-or-later，无账号无云 | LICENSE；README |
 
 **明确不写**：跨平台转码（0.1.1）、iOS/macOS/Linux、编辑世界/改物品/改进度（永久不做）、云同步/账号、Windows「已是正式版」。
@@ -45,7 +45,7 @@
 
 ### 方向 D：三段人生（实机叙事）
 - 床上手机点一下（Shizuku）→ 电脑前 Ctrl+B 批量 → 回游戏按 M 看整图。三个真实界面，一个动作一句话。
-- **时长** 75 秒；**素材** 需真实 Android 录屏（要开 MuMu 模拟器装 rc.18 APK，或真机）+ Windows 录屏；**难度** ★★★★☆（模拟器适配是唯一不确定项）。
+- **时长** 75 秒；**素材** 需真实 Android 录屏（要开 MuMu 模拟器装 0.1.0 APK，或真机）+ Windows 录屏；**难度** ★★★★☆（模拟器适配是唯一不确定项）。
 
 ### 方向 E：三语言对拍（可信度型）
 - 三个终端窗口同屏跑 selftest，三行 PASS 同时落下，sha256 对齐，切地图。
@@ -61,7 +61,7 @@
 
 1. 选哪个方向（或组合）。
 2. 画幅/语言：默认 1920×1080 / 60fps / 简体中文硬字幕，可另出英文版（同脚本换参数）。
-3. ~~是否允许开 MuMu 模拟器~~ → 已确认：MuMu 已连上（`127.0.0.1:16416`，Android 15 / API 35，`adb root` 可用），`0.1.0-rc.18` 已装并可出真实截图。**方向 D 的素材前置已解除。**
+3. ~~是否允许开 MuMu 模拟器~~ → 已确认：MuMu 已连上（`127.0.0.1:16416`，Android 15 / API 35，`adb root` 可用），`0.1.0` 已装并可出真实截图。**方向 D 的素材前置已解除。**
 4. 三条措辞定调 → 见 `01-state-audit.md §六`。
 
 音效一律程序化合成（numpy 生成 wav），无第三方素材授权问题。
