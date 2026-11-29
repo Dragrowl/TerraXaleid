@@ -3,7 +3,7 @@
 > 产品名是 **TerraXaleid**（原名 terramap，与在线地图服务撞名后改名）。代码标识已全部迁移：包名 `io.terraxaleid.*`、配置文件 `terraxaleid.json`、日志 tag `terraxaleid`；旧的 `terramap.*` 只在 CHANGELOG 的历史条目里出现。
 
 Terraria 存档地图读写工具：输入 `.wld` 字节、输出 `.map` 字节，不碰游戏进程。
-当前版本 Android `0.1.0-rc.17` / Windows `0.1.0-beta.4`，版本号规则见文末。
+当前版本 Android `0.1.0-rc.18` / Windows `0.1.0-beta.5`，版本号规则见文末。
 
 使用者看 [`README.md`](README.md)；人类开发者先看 [`docs/INDEX.md`](docs/INDEX.md)。
 
@@ -63,8 +63,8 @@ Terraria 存档地图读写工具：输入 `.wld` 字节、输出 `.map` 字节�
 
 ## 发布形态
 
-- git tag 带 `v` 前缀（`v0.1.0-rc.17`），Release 标题**不带** `v`（`0.1.0-rc.17`）—— 列表页不要出现两个 v。
-- 单文件产物直接作为 Release 资产上传，文件名带版本号（`TerraXaleid-0.1.0-beta.4-win-x64.exe`），不套 zip；只有多文件产物（framework 依赖版）才压 zip。
+- git tag 带 `v` 前缀（`v0.1.0-rc.18`），Release 标题**不带** `v`（`0.1.0-rc.18`）—— 列表页不要出现两个 v。
+- 单文件产物直接作为 Release 资产上传，文件名带版本号（`TerraXaleid-0.1.0-beta.5-win-x64.exe`），不套 zip；只有多文件产物（framework 依赖版）才压 zip。
 - 一个 Release 同时挂所有平台的产物；Windows 端不单独占版本号。
 
 ## Git

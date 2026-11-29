@@ -22,8 +22,8 @@ android {
         applicationId = "io.terraxaleid.android"
         minSdk = 24
         targetSdk = 34
-        versionCode = 46
-        versionName = "0.1.0-rc.17"
+        versionCode = 47
+        versionName = "0.1.0-rc.18"
     }
 
     buildFeatures {

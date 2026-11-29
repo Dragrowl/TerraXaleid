@@ -102,12 +102,6 @@ public static class PcMapFormat
                     // Air with no wall: paint the background the game itself would paint, so the
                     // cell reads as explored sky/dirt instead of "explored but empty" (that left a
                     // 1px seam against the still-unexplored neighbours).
-                    if (background.Layer == CellLayer.Sky)
-                    {
-                        var gradient = (int)(255.0 * y / worldSurface);
-                        background = new CellKind(CellLayer.Sky, Math.Clamp(gradient, 0, 255));
-                    }
-
                     cells.Push(background.Layer, background.Option, 255, 0);
                 }
             }
@@ -126,15 +120,16 @@ public static class PcMapFormat
     /// </summary>
     private static CellKind BackgroundFor(int y, float worldSurface, float rockLayer, int underworldLayer)
     {
-        if (worldSurface > 1f && y < worldSurface)
-        {
-            var gradient = (int)(255.0 * y / worldSurface);
-            return new CellKind(CellLayer.Sky, Math.Clamp(gradient, 0, 255));
-        }
+        _ = worldSurface;
 
-        // Depth below the surface: the dirt/rock gradient. Option 0 is the plain dirt fill the
-        // game itself uses for air cells it has drawn but which have no wall.
-        return new CellKind(CellLayer.DirtOrRock, 0);
+        // Below the surface the game itself paints the background band for the row (dirt, then
+        // rock, then the underworld tint) when the cell is stored as a sky cell: that is exactly
+        // what vanilla's own map does for every air pocket, and it is what makes the underworld
+        // come out dark brown instead of sharing the cavern colour. Layer 7 would pin one of the
+        // dirt/rock/hell gradient tables by hand, which is what painted the hell band grey.
+        _ = rockLayer;
+        _ = underworldLayer;
+        return new CellKind(CellLayer.Sky, 0);
     }
 
     private static void WriteHeader(
@@ -184,8 +179,10 @@ public static class PcMapFormat
         var bits = new byte[(maxId + 7) / 8];
         for (var id = 0; id < maxId; id++)
         {
+            // A count of 0 means "no option table was supplied" (the CLI's fallback), which is
+            // the same as the implicit single option: only counts above 1 carry extra variants.
             var count = id < counts.Length ? counts[id] : 1;
-            if (count != 1)
+            if (count > 1)
             {
                 bits[id >> 3] |= (byte)(1 << (id & 7));
             }
@@ -316,7 +313,7 @@ public static class PcMapFormat
         var set = 0;
         for (var id = 0; id < maxId; id++)
         {
-            if ((bits[id / 8] & (0x80 >> (id % 8))) != 0) set++;
+            if ((bits[id / 8] & (1 << (id % 8))) != 0) set++;
         }
 
         return set;
@@ -328,7 +325,7 @@ public static class PcMapFormat
         for (var id = 0; id < maxId; id++)
         {
             var count = id < counts.Length ? counts[id] : 1;
-            if (count != 1)
+            if (count > 1)
             {
                 writer.Write((byte)count);
             }
