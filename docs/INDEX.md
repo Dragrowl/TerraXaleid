@@ -8,6 +8,8 @@
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | 目录结构、动手前的检查、验证与打包命令、提 PR 的约定 |
 | [`L1-STATUS.md`](L1-STATUS.md) | 三语言实现状态、黄金样本哈希、`GridDigest` 等价判定、踩过的坑、自检覆盖范围、遗留项 |
 | [`GITHUB.md`](GITHUB.md) | 仓库描述（中英双语）/ topics / 推送方式（含代理）/ Release 模板 / 推送前自检 |
+| [`AI_HANDOFF.md`](AI_HANDOFF.md) | **AI 交接文档**：项目现状、改哪里找哪里、核心不变量与踩坑、AI 协作约定、0.1.0 宣传视频任务交接、长期维护 |
+| [`promo/`](promo/) | 0.1.0 宣传片：`00-directions.md` 创意方向、`01-state-audit.md` 版本核账与卖点核实（含证据） |
 | [`../AGENTS.md`](../AGENTS.md) | 给 AI 代理的代码边界与硬约定（人也可以当速查表；不属于使用者文档） |
 | [`assets/mark.svg`](assets/mark.svg) | README 用的项目标记 |
 | [`assets/shots/`](assets/shots/) | 主题缩略图用的实机截图（`light-3x2.png`、`dark-3x2.png`、`auto-3x2.png`） |
@@ -16,7 +18,7 @@
 
 1. 想理解「为什么地图长这样」→ `ARCHITECTURE.md` 的「六条不变量」。
 2. 想核对某个实现或某个坑 → `L1-STATUS.md`。
-3. 想加一个平台（Windows 图形界面正在准备）→ `ARCHITECTURE.md` 的 L2/L3。
+3. 想加一个平台（Windows 图形界面已可用，见 `0.1.0-rc.18`）→ `ARCHITECTURE.md` 的 L2/L3。
 4. 想提交改动 → `CONTRIBUTING.md`，然后 `scripts\verify-all.ps1` 必须全绿。
 5. 想提 PR → 上面第 4 条走完，再看 [`CONTRIBUTING.md`](CONTRIBUTING.md) 的「提 PR」一节。
 

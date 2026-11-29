@@ -1,19 +1,20 @@
 ; TerraXaleid — Windows installer definition
 ;
-; Build (needs Inno Setup 6 on PATH or full path to ISCC.exe):
-;   ISCC.exe windows\installer\TerraXaleid.iss
-; The app itself must be published first:
+; Build with the wrapper (does both publishes and this compile step):
+;   powershell -ExecutionPolicy Bypass -File scripts\build-windows.ps1
+; Raw steps (Inno Setup 6: ISCC.exe):
 ;   dotnet publish windows\TerraXaleid.App\TerraXaleid.App.csproj -c Release -r win-x64 ^
-;     --self-contained false -p:PublishSingleFile=false -o dist\windows\TerraXaleid-0.1.0-beta.2
+;     --self-contained false -p:PublishSingleFile=false -o dist\windows\TerraXaleid-0.1.0-rc.18
+;   ISCC.exe windows\installer\TerraXaleid.iss
 ;
 ; per-user install (no admin): files land in %LOCALAPPDATA%\Programs\TerraXaleid,
 ; so the app keeps writing its config to %APPDATA%\TerraXaleid without elevation.
 
 #define AppName "TerraXaleid"
-#define AppVersion "0.1.0-beta.5"
+#define AppVersion "0.1.0-rc.18"
 #define AppPublisher "Dragr0wl"
 #define AppUrl "https://github.com/Dragrowl/TerraXaleid"
-#define SourceDir "..\..\dist\windows\TerraXaleid-0.1.0-beta.5"
+#define SourceDir "..\..\dist\windows\TerraXaleid-0.1.0-rc.18"
 #define OutputDir "..\..\dist"
 
 [Setup]
@@ -25,7 +26,7 @@ AppPublisher={#AppPublisher}
 AppPublisherURL={#AppUrl}
 AppSupportURL={#AppUrl}
 AppUpdatesURL={#AppUrl}/releases
-VersionInfoVersion=0.1.0.1
+VersionInfoVersion=0.1.0.18
 VersionInfoDescription={#AppName} setup
 VersionInfoProductName={#AppName}
 DefaultDirName={autopf}\{#AppName}

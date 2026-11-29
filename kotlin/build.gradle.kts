@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "io.terramap"
-version = "0.1.0-dev.1"
+version = "0.1.0-rc.18"
 
 kotlin {
     jvmToolchain(17)

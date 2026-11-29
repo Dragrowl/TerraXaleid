@@ -13,13 +13,21 @@
 
 ## [0.1.0-rc.18] - 2026-11-30
 
-**Windows `0.1.0-beta.5` / Android `0.1.0-rc.18`：修 PC 地图地狱带背景色，双端版本同步。**
+**Windows `0.1.0-rc.18` / Android `0.1.0-rc.18`：修 PC 地图地狱带背景色；Windows 版本号并入 `rc` 线，双端同号；Windows 发布形态收成两个文件。**
 
-- **Windows（`0.1.0-beta.5`）**
+- **Windows（`0.1.0-rc.18`，原 `0.1.0-beta.5`）**
   - 修 PC 地图地狱层无墙背景被画成洞穴色。根因：`PcMapFormat` 把「没有 tile、没有墙」的格子一律写成 layer 7（dirt/rock 背景表，下标 0），等于把每一层都钉死在地表/岩石那套背景上，地狱因此和洞穴同色、两者没有分界线。游戏自己的写法是：地表以上留空，**地表以下的无墙空格子一律写 layer 6（Sky）**，由游戏按行挑选背景带（地表棕、洞穴灰、地狱暗棕黑）。现在 `BackgroundFor` 就按这个规则写 layer 6 / 下标 0，不再输出 layer 7。
   - 顺带修 `TileOptions` 缺省表：无模板时计数为 0 被当成“多 option”，会写出全 1 位图并让数据起点后移；现在只把大于 1 的计数当作多变体，读取侧位序也统一为 LSB-first。
   - 验证：用世界 `柔弱的颤抖几把`（6400×1800）重新生成 PC `.map`（1,845,931 B）后进游戏按 `M`，整图正常点亮；放大取色：洞穴带背景 `121,121,121`、地狱带背景 `50,45,39`（目标 `#312821` = `49,40,33`），两层之间有清晰分界线，天空恢复为游戏自绘的蓝色。`TerraXaleid.SelfTest` → `RESULT: PASS`。
+  - **版本号并入 `rc` 线**：维护者确认 Windows 端不再单占 `beta.*` 序列，改用与 Android 相同的 `0.1.0-rc.18`（`TerraXaleid.App.csproj`、`TerraXaleid.iss` 同步；`AGENTS.md` 里「Windows 不进 rc」的旧约定作废）。
+- **发布形态（Windows 侧只留两个文件）**
+  - 产出 `TerraXaleid-0.1.0-rc.18-win-x64-setup.exe`（Inno Setup 逐用户安装）与 `TerraXaleid-0.1.0-rc.18-win-x64-singlefile.exe`（自包含单文件，免运行时）。
+  - 单文件 exe 文件名加上 `singlefile`，与安装包一眼可分；**删除** `-win-x64.zip`（多文件）与 `-standalone.zip`。GitHub Release 里已挂的历史资产同步清理。
+  - 新增 `scripts\build-windows.ps1`：一条命令跑完两次 `dotnet publish` + `ISCC`，版本号从 csproj 读，产出上面两个文件。
 - **Android（`0.1.0-rc.18`）**：仅版本号同步（`versionCode 47`），无功能改动。
+- **文档与版本号归位**：根 `VERSION`（`0.1.0-dev.1` → `0.1.0-rc.18`）、`kotlin/build.gradle.kts` 的 `version` 一并同步；
+  `docs/ARCHITECTURE.md` 的 Windows 章节改成「WPF 已实现 + 打包形态两个文件」；`docs/GITHUB.md` 的 Release 模板改成双端同号；
+  `docs/INDEX.md`、`docs/AI_HANDOFF.md` 里过时的版本与「图形界面未开始」描述删除。
 
 ## [0.1.0-rc.17] - 2026-11-28
 

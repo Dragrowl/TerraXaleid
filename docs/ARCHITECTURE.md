@@ -1,6 +1,6 @@
 # 架构
 
-当前版本 Android `0.1.0-rc.18` / Windows `0.1.0-beta.5`。本文描述**结构与接口契约**，不含打包产物。
+当前版本 Android `0.1.0-rc.18` / Windows `0.1.0-rc.18`（双端同号）。本文描述**结构与接口契约**，不含打包产物。
 
 ---
 
@@ -129,13 +129,14 @@ verify      回读 MapData.exploredCount() == W*H
 所有 shell 调用都打 `Log`，tag 固定 `terraxaleid`，形如
 `exec[cp -f ... && stat -c %s ...] -> 0 out=930790 err=`。
 
-### 2.2 Windows（命令行已实现，图形界面未开始）
+### 2.2 Windows（GUI + CLI 均已实现）
 
 `windows/TerraXaleid.Core.Win` 的 `SaveDiscovery` 依次尝试
 `%USERPROFILE%\Documents\My Games\Terraria` → `SpecialFolder.MyDocuments` → OneDrive 的 `Documents` / `文档`，
 命中即停；刻意不读注册表，换机器、换 OneDrive 配置都能自己找。
 
-图形界面那层（MaterialDesign）还没开始，计划把同一套 `SaveDiscovery` 与 `TerraXaleid.Core` 直接接过去。
+同一套 `SaveDiscovery` 与 `TerraXaleid.Core` 直接接进 WPF 壳（`windows/TerraXaleid.App`），
+另有 `terraxaleid-cli`（`windows/TerraXaleid.Cli`）供脚本调用。
 
 ### 2.3 角色与世界（三端一致）
 
@@ -185,10 +186,14 @@ AppRoot                     语言与主题在这里注入（LocalContext / Loca
 - 语言：五套资源（`values` / `values-zh-rTW` / `values-ja` / `values-en`），切换时重建 Activity 的 locale，界面原地刷新、不跳回主页。
 - 返回：子页面 `BackHandler` 回世界列表；世界列表按返回退出应用。
 
-### 3.2 桌面端（未开始）
+### 3.2 桌面端（WPF，`0.1.0-rc.18` 起与 Android 同号）
 
-计划用 MaterialDesign 系控件，与 Android 保持同一套视觉语言（前期评估过 WinUI 3，已放弃）。
-页面结构与 Android 对齐：世界列表（名称 / 尺寸 / 腐化猩红 / 难度 / 困难模式 / 金框）→ 角色多选 → 点亮与结果。
+`windows/TerraXaleid.App`，.NET 10 + WPF，控件全部代码自绘（不用 MaterialDesign 包），
+与 Android 保持同一套视觉语言（前期评估过 WinUI 3，已放弃）。
+页面结构与 Android 对齐：世界列表（6 列卡片：名称 / 尺寸 / 腐化猩红 / 难度 / 困难模式 / 金框 / 角色数）→ 角色多选 → 点亮与结果。
+左侧栏三个入口（地图点亮 / 恢复与备份 / 检查更新）+ 左下设置；选中角色后右下「点亮所选」，写回后出现「撤销本次」。
+批量点亮走 `Ctrl+B`；「删除地图」把该角色的 `.map` 删成未探索状态。
+主题 `light` / `dark` / `oled`（`App.Background #000000`）三档 + 跟随系统；语言 `sc` / `tc` / `ja` / `en` 四套。
 
 失败原因一律显示 L1/L2 抛出的原始消息（如「区块 512 解压为 16383 字节，期望 16384」）。
 
@@ -244,18 +249,27 @@ int16 n2 ; n2 × uint16     // banner 可领取数（version >= 289）
 
 ## 5. 版本号与产物
 
-- `versionName` 走 `0.1.0-dev.N` → `0.1.0-rc.N` → `0.1.0`，每轮 `versionCode` +1，不开平行序列。Windows 端自 `0.1.0-beta.1` 起并入同一序列。
+- `versionName` 走 `0.1.0-dev.N` → `0.1.0-rc.N` → `0.1.0`，每轮 `versionCode` +1，不开平行序列。
+  Windows 端 `0.1.0-beta.1`–`beta.5` 是历史独立序列，**自 `0.1.0-rc.18` 起与 Android 共用同一版本号**（维护者 2026-11-30 确认）。
 - `dist/` 文件名只带 `versionName`（`TerraXaleid-<versionName>.apk`），不带 `-release` / `-shizuku` 之类的定语。
   构建类型、签名状态、改动内容进提交信息、git tag 与 CHANGELOG。
 - Android 是**纯 Kotlin + Compose，没有 `lib/` 下的原生 `.so`**，所以一个通用 APK 同时适配
   `arm64-v8a` 与 `x86_64`，不需要 `abiFilters` 或 ABI 拆分。只有将来加入原生库才需要。
 
-## 6. 打包计划（Windows 尚未开始）
+## 6. 打包形态（已落地）
 
 | 目标 | 形态 | 说明 |
 |---|---|---|
 | Android | 通用 APK | arm64-v8a / x86_64 同一个包（无原生库） |
-| Windows | **单文件 exe 便携版**（优先且大概率唯一） | 依赖能内联就内联；只有必须带 DLL 或要求安装 .NET 运行时，才退成文件夹 portable，再退 setup |
+| Windows | **setup 安装包 + `-singlefile.exe` 单文件版** | `windows/TerraXaleid.App` 自包含发布，免运行时；安装包用 Inno Setup 逐用户安装，不需要管理员 |
 | 其他 | 本地 `127.0.0.1` 控制台 | 与桌面端二选一 |
+
+Windows 侧**每版只出这两个文件**：`TerraXaleid-<versionName>-win-x64-setup.exe` 与
+`TerraXaleid-<versionName>-win-x64-singlefile.exe`。多文件版 `-win-x64.zip`、自包含文件夹版
+`-standalone.zip` 不再产出。一条命令打包：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\build-windows.ps1
+```
 
 Node 方案不进矩阵：与 .NET / Kotlin 两套共存没有收益。

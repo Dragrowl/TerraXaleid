@@ -3,7 +3,7 @@
 > 产品名是 **TerraXaleid**（原名 terramap，与在线地图服务撞名后改名）。代码标识已全部迁移：包名 `io.terraxaleid.*`、配置文件 `terraxaleid.json`、日志 tag `terraxaleid`；旧的 `terramap.*` 只在 CHANGELOG 的历史条目里出现。
 
 Terraria 存档地图读写工具：输入 `.wld` 字节、输出 `.map` 字节，不碰游戏进程。
-当前版本 Android `0.1.0-rc.18` / Windows `0.1.0-beta.5`，版本号规则见文末。
+当前版本 Android `0.1.0-rc.18` / Windows `0.1.0-rc.18`（双端同号），版本号规则见文末。
 
 使用者看 [`README.md`](README.md)；人类开发者先看 [`docs/INDEX.md`](docs/INDEX.md)。
 
@@ -56,7 +56,7 @@ Terraria 存档地图读写工具：输入 `.wld` 字节、输出 `.map` 字节�
 
 ## 版本号
 
-- `versionName` 走 `0.1.0-dev.N` → `0.1.0-rc.N` → `0.1.0`：每轮 +1，`versionCode` 同步 +1，不开平行序列。Windows 端自 `0.1.0-beta.1` 起并入同一序列（与 Android 的 `rc.N` 并存，各自独立递增）。
+- `versionName` 走 `0.1.0-dev.N` → `0.1.0-rc.N` → `0.1.0`：每轮 +1，`versionCode` 同步 +1，不开平行序列。Windows 端曾用独立的 `0.1.0-beta.N` 序列（`beta.1`–`beta.5`）；自 `0.1.0-rc.18` 起与 Android **共用同一个版本号**，一次发布两个平台同名，不再有 `beta.*`。
 - 进入 `rc` 线后只修显示与稳定性问题，不再加功能；功能类改动留到下一个次版本。
 - 版本号由维护者在发版时统一决定，PR 不要自己改。
 - `dist/` 文件名只带 `versionName`；改动内容进 `CHANGELOG.md` 与 git tag。
@@ -64,14 +64,15 @@ Terraria 存档地图读写工具：输入 `.wld` 字节、输出 `.map` 字节�
 ## 发布形态
 
 - git tag 带 `v` 前缀（`v0.1.0-rc.18`），Release 标题**不带** `v`（`0.1.0-rc.18`）—— 列表页不要出现两个 v。
-- 单文件产物直接作为 Release 资产上传，文件名带版本号（`TerraXaleid-0.1.0-beta.5-win-x64.exe`），不套 zip；只有多文件产物（framework 依赖版）才压 zip。
+- 每个 Release 的 Windows 侧**只有两个文件**：`TerraXaleid-<versionName>-win-x64-setup.exe`（Inno Setup 逐用户安装）与 `TerraXaleid-<versionName>-win-x64-singlefile.exe`（自包含单文件，免运行时，双击即用）。
+  单文件 exe 的文件名必须带 `singlefile` 字样，让人一眼看出它不需要安装；**不再产出 `-win-x64.zip`（多文件）与 `-standalone.zip`**。
 - 一个 Release 同时挂所有平台的产物；Windows 端不单独占版本号。
 
 ## Git
 
 - 分支 `main`；提交信息 `type(scope): summary`。
 - 一个提交表达一个完整改动；提交前 `git status` 与 `git diff --cached` 都要看过。
-- **Windows 端在维护者明确确认前不进 `rc` / `0.1.0`**：Windows 侧的改动一律留在 `dev` 线上，并入现有版本号一起发，不单独占一个 `rc` 或正式版号（m08694）。
+- **Windows 端已获维护者确认并入 `rc` 线**（2026-11-30，版本号统一为 `0.1.0-rc.18`）。旧的「Windows 不进 `rc` / `0.1.0`、只留 `dev` 线」约定作废；Windows 侧改动随同号发布走。
 - 维护者负责推 `origin`（`https://github.com/Dragrowl/TerraXaleid.git`）；代理不自行 push，不改写历史。
 - 不加代理工具署名（`Generated with …` 之类）。
 

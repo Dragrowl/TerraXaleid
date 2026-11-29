@@ -24,7 +24,7 @@ TerraXaleid 读 Terraria 的世界存档 `.wld`，算出每一格在地图上应
 | 平台 | 状态 | 说明 |
 |---|---|---|
 | **Android** | ✅ 可用（`0.1.0-rc.18`） | Compose（Material 3）界面，读写走 Shizuku，装 Releases 里的 APK 即用 |
-| **Windows** | 🚧 图形界面可用（`0.1.0-beta.5`） | WPF 桌面端：世界列表 → 勾选 → 点亮，带撤销、备份恢复、深色变体与四语言；另有命令行 `terraxaleid-cli` 做批量与自检 |
+| **Windows** | 🚧 图形界面可用（`0.1.0-rc.18`） | WPF 桌面端：世界列表 → 勾选 → 点亮，带撤销、备份恢复、深色变体与四语言；另有命令行 `terraxaleid-cli` 做批量与自检 |
 | L1 核心 | ✅ 三语言完成 | Python / C# / Kotlin 逐格结果一致（`decoded-grid sha256` 相同），是各平台界面的公共底座 |
 
 
@@ -74,7 +74,7 @@ TerraXaleid 读 Terraria 的世界存档 `.wld`，算出每一格在地图上应
 
 ### 图形界面
 
-从 Releases 取 `TerraXaleid-0.1.0-beta.5-win-x64-setup.exe` 安装（逐用户安装，不需要管理员，装到 `%LOCALAPPDATA%\Programs\TerraXaleid`，带开始菜单与卸载入口）；或取 `TerraXaleid-0.1.0-beta.5-win-x64.zip`（多文件，需要 .NET 10 桌面运行时）解压后运行，或直接下 `TerraXaleid-0.1.0-beta.5-win-x64.exe`（单文件，免运行时，双击即用）。它直接读写 `%USERPROFILE%\Documents\My Games\Terraria`，不用 adb、不用 Shizuku。
+从 Releases 取 `TerraXaleid-0.1.0-rc.18-win-x64-setup.exe` 安装（逐用户安装，不需要管理员，装到 `%LOCALAPPDATA%\Programs\TerraXaleid`，带开始菜单与卸载入口）；或取 `TerraXaleid-0.1.0-rc.18-win-x64-singlefile.exe`（单文件，免运行时，双击即用，不安装也不解压）。Windows 侧每次发布只提供这两个文件。它直接读写 `%USERPROFILE%\Documents\My Games\Terraria`，不用 adb、不用 Shizuku。
 
 - **点亮**：世界列表 → 点卡片进角色列表 → 勾选角色 → 点亮所选；写之前把原 `.map` 备份成 `.map.bak`（再写则 `.bak → .bak.1 → .bak.2`）。
 - **撤销**：点亮后底栏出现「撤销本次」，一键把刚才写的几份地图还原（删新图、`.bak` 逐级前移）。

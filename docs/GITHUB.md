@@ -59,19 +59,32 @@ git config --local http.proxy http://127.0.0.1:7890   # 不用时 --unset
 标题：`<versionName>`（例如 `0.1.0`）
 
 ```markdown
-**Android 预发布版**：`TerraXaleid-<versionName>.apk`
+**Windows `<versionName>` / Android `<versionName>`**（双端同号）
 
-- 世界列表直接读游戏目录（Shizuku），选世界 → 选角色 → 点亮
+- Android：`TerraXaleid-<versionName>.apk`
+- Windows（每版只有两个文件，不再出 zip）：
+  - `TerraXaleid-<versionName>-win-x64-setup.exe` —— 逐用户安装，不需要管理员
+  - `TerraXaleid-<versionName>-win-x64-singlefile.exe` —— 自包含单文件，免运行时，双击即用
+
+- 世界列表直接读游戏目录（手机端走 Shizuku，无需电脑、无需 adb），选世界 → 选角色 → 点亮
+- 整张地图一次点亮；世界文件 `.wld` 一字节不动，只写 `.map`
 - 写回前自动备份为 `.map.bak`，结果页可一键撤销
 - 恢复与备份：恢复 / 只删备份 / 删成完全未探索的全黑
-- Material 3 界面，主题（跟随系统 / 浅色 / 深色 / OLED 全黑）切换带渐变
+- Material 3 界面（Android）/ WPF 自绘界面（Windows），四语言，主题（跟随系统 / 浅色 / 深色 / OLED 全黑）
 - 液体（水 / 岩浆 / 蜂蜜 / 微光）按真实优先级上色，不再留黑区
+- 支持 Terraria 1.4.5.x 与 1.4.6 存档
 
-> 桌面端（命令行 `terraxaleid-cli` 可用）暂不提供图形界面。
+> 尚未提供跨平台地图转码（PC `.map` ↔ 手机），排在 0.1.1。
 > 功能冻结，只修显示与稳定性问题。
 
 校验：`sha256 <构建产物算出来的值>`
 ```
+
+发布形态规则：
+
+- 标题不带 `v`，tag 带 `v`；`dist/` 里的文件名只带 versionName，不带 `v`。
+- Windows 侧**只上传 setup 与 singlefile 两个文件**，多文件版 `-win-x64.zip` 与自包含文件夹版 `-standalone.zip` 一律不出。
+- 单文件 exe 文件名必须带 `singlefile`，与安装包区分。
 
 ## 推送前自检
 
