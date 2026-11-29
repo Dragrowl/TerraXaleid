@@ -31,7 +31,7 @@ The core is pure data processing: bytes in, bytes out, never touching the game p
 ## Before you start
 
 - **Android**: 11 or newer. Install and start [Shizuku](https://github.com/RikkaApps/Shizuku/releases/latest) first (latest build on its Releases page) — all cross-app file access goes through it.
-- **Desktop (command line)**: Python 3.10+ with `numpy`.
+- **Desktop (Windows)**: Windows 10/11 x64. Install the `setup` build or just double-click the `singlefile` one — both ship their own runtime, so there is no Python and no .NET to install. Python / .NET SDK only matter when you run the tests, the reference implementation, or change the code (see "Build from source").
 - **Both**: quit the game completely first — it writes the in-memory map back to disk on exit and would overwrite the result.
 - Only the map cache is touched; the world file stays read-only, and the original map is backed up as `.map.bak`, so every run can be undone.
 
@@ -46,7 +46,7 @@ The core is pure data processing: bytes in, bytes out, never touching the game p
 | Change theme | Settings → Appearance: follow system / light / dark, plus standard dark or OLED black |
 | Change UI language | Settings → Language: follow system / 简体中文 / 繁體中文 / 日本語 / English, applied immediately, no restart |
 | Too many worlds to scan | Search box at the top of the world list filters by name fragment and highlights the match |
-| Batch on a PC (interim) | `python reveal.py … --players-dir` writes every character in one go |
+| Reveal many worlds at once on a PC | Tick several worlds in the list → `Ctrl+B` batch reveal (only characters that already own a map for that world are rewritten; nothing is invented). Use `terraxaleid-cli` when you need it scripted |
 
 Maps are stored **per world × per character** (`Players/<character>/<world GUID>.map`), so a reveal has to be written for each character; the default writes one for every character on the machine.
 
