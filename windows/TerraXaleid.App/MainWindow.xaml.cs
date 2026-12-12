@@ -359,37 +359,45 @@ public partial class MainWindow : Window
             return;
         }
 
-        string? lastError = null;
-        foreach (string file in Directory.EnumerateFiles(_folder.WorldsDir, "*.wld").OrderBy(f => f))
+        Engine.WorldEntry[]? worlds = Engine.List(_folder.WorldsDir, out string? listError);
+        if (worlds is null)
         {
-            try
-            {
-                WorldMeta meta = WorldFile.ParseMeta(File.ReadAllBytes(file));
-                string progress = meta.HardMode
-                    ? meta.DefeatedMoonLord ? Str("Worlds.MoonLord") : Str("Worlds.HardMode")
-                    : Str("Worlds.PreHardMode");
+            StatusText.Text = listError ?? Str("Worlds.Empty");
+            WorldList.ItemsSource = null;
+            return;
+        }
 
-                string guid = Path.GetFileNameWithoutExtension(file);
-                _worldNames[guid] = meta.Name;
-                _worldByGuid[meta.GuidHex] = meta.Name;
-                // Map files are named after the world's internal GUID (dashed form), which is
-                // usually different from the .wld file name.
-                string mapGuid = new Guid(Convert.FromHexString(meta.GuidHex)).ToString();
-                int maps = 0;
-                foreach (string characterDir in Directory.GetDirectories(_folder.PlayersDir))
+        foreach (Engine.WorldEntry meta in worlds)
+        {
+            string guid = Path.GetFileNameWithoutExtension(meta.File);
+            _worldNames[guid] = meta.Name;
+            _worldByGuid[meta.GuidHex] = meta.Name;
+
+            // Map files are named after the world's internal GUID (dashed form), which is
+            // usually different from the .wld file name.
+            string mapGuid = new Guid(Convert.FromHexString(meta.GuidHex)).ToString();
+            int maps = 0;
+            foreach (string characterDir in Directory.GetDirectories(_folder.PlayersDir))
+            {
+                if (File.Exists(Path.Combine(characterDir, mapGuid + ".map")))
                 {
-                    if (File.Exists(Path.Combine(characterDir, mapGuid + ".map")))
-                    {
-                        maps++;
-                    }
+                    maps++;
                 }
+            }
 
-                _all.Add(new WorldRow(meta.Name, meta.Difficulty, meta.Size, meta.Evil, progress, guid, mapGuid, maps));
-            }
-            catch (Exception ex)
-            {
-                lastError = $"跳过 {Path.GetFileName(file)}：{ex.Message}";
-            }
+            string progress = meta.HardMode
+                ? meta.DefeatedMoonLord ? Str("Worlds.MoonLord") : Str("Worlds.HardMode")
+                : Str("Worlds.PreHardMode");
+
+            _all.Add(new WorldRow(
+                meta.Name,
+                meta.Difficulty ?? string.Empty,
+                meta.SizeLabel ?? string.Empty,
+                meta.Evil ?? string.Empty,
+                progress,
+                guid,
+                mapGuid,
+                maps));
         }
 
         if (_all.Count == 0)
@@ -398,12 +406,11 @@ public partial class MainWindow : Window
         }
         else
         {
-            StatusText.Text = lastError ?? string.Format(Str("Worlds.Count"), _folder.Root, _all.Count);
+            StatusText.Text = listError ?? string.Format(Str("Worlds.Count"), _folder.Root, _all.Count);
         }
 
         ApplyFilter();
     }
-
     private void OnSearchKeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.Escape && SearchBox.Text.Length > 0)
@@ -1369,22 +1376,38 @@ public partial class MainWindow : Window
         try
         {
             string worldPath = Path.Combine(_folder!.WorldsDir, row.Guid + ".wld");
-            byte[] bytes = File.ReadAllBytes(worldPath);
-            WorldMeta meta = WorldFile.ParseMeta(bytes);
-            World world = WorldFile.Load(bytes);
-            TileOptions options = TileOptions.FromFirstReadable(
-                    Directory.GetFiles(_folder.PlayersDir, "*.map", SearchOption.AllDirectories), out _)
-                ?? new TileOptions(new int[754], new int[367]);
-
-            using var buffer = new MemoryStream();
-            PcMapFormat.Write(buffer, options, world.Name, world.WorldId, world.Width, world.Height, 754, 367,
-                world.Tiles, world.Walls, world.LiquidAmounts, world.LiquidKinds,
-                (float)world.Surface, (float)world.RockLayer, world.UnderworldLayer);
-            byte[] image = buffer.ToArray();
-
-            if (!PcMapFormat.TryVerify(image, world.Width, world.Height, out _, out string? verifyError))
+            if (!File.Exists(worldPath))
             {
-                error = verifyError ?? "verify failed";
+                error = "world file is gone";
+                return null;
+            }
+
+            // Candidate headers, best first: the player's own map for this world, then any
+            // other map of the same size. The engine borrows version + option tables from one
+            // of them so the payload matches whatever the game itself wrote.
+            var candidates = new List<string>();
+            string wanted = row.MapGuid + ".map";
+            if (Directory.Exists(_folder.PlayersDir))
+            {
+                foreach (string path in Directory.GetFiles(_folder.PlayersDir, "*.map", SearchOption.AllDirectories))
+                {
+                    if (string.Equals(Path.GetFileName(path), wanted, StringComparison.OrdinalIgnoreCase))
+                    {
+                        candidates.Add(path);
+                    }
+                }
+                foreach (string characterDir in Directory.GetDirectories(_folder.PlayersDir))
+                {
+                    candidates.Add(Path.Combine(characterDir, wanted));
+                }
+            }
+
+            byte[]? image = Engine.Reveal(worldPath, candidates, out error);
+            if (image is null) return null;
+
+            if (image.Length < 64)
+            {
+                error = "engine produced an empty map";
                 return null;
             }
 
@@ -1396,6 +1419,7 @@ public partial class MainWindow : Window
             return null;
         }
     }
+
 }
 /// <summary>Tiny json config in %APPDATA%\TerraXaleid\config.json (theme, dark variant, language).</summary>
 internal sealed record DesktopConfig(string Theme, string DarkVariant, string Language, string FontFamily = "")

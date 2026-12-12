@@ -14,7 +14,11 @@ Terraria 存档地图读写工具：输入 `.wld` 字节、输出 `.map` 字节�
   - `mapfmt.py` 只碰 `.map`（头部、调色板基址、区块读写）。
   - `players.py` 只负责「世界 GUID ⇄ 角色地图文件名」与角色选择。
   - `reveal.py` 是 CLI，`deploy.py` 推设备；两者不做解析。
-- `csharp/TerraXaleid.Core`：L1 的 C# 实现（`net10.0`，**零 NuGet**）；`TerraXaleid.SelfTest` 是自检（普通 `main`，不引测试框架）。
+- `csharp/TerraXaleid.Core`：**已冻结**（2026-12 起不再演进）。Windows 端不再链接它，改为
+  起子进程调用 `engine_cli.py`（系统 Python）。这里只留作只读参考；新解析逻辑一律写 Python。
+- `engine_cli.py`：引擎入口，`list <worldsDir>` / `meta <wld>` / `reveal <wld> --out <map>`，
+  每个命令输出**单行 JSON**（`{"ok":true,...}`，失败 `{"ok":false,"error":...}`），退出码 0/3。
+  Windows 外壳（`windows/TerraXaleid.App/Engine.cs`）只认这个契约，不解析任何 Terraria 格式。
 - `kotlin/src/main/kotlin/io/terraxaleid/core`：L1 的 Kotlin 实现；`android/core` 用
   `srcDir("../../kotlin/src/main/kotlin")` **直接引用**，不复制源码。
 - `android/app`：Compose 外壳，只做展示与调用。
@@ -24,9 +28,19 @@ Terraria 存档地图读写工具：输入 `.wld` 字节、输出 `.map` 字节�
 - L1 里**禁止**出现 `File` / `Directory` / `Environment` / 时钟读取：L1 只吃字节、吐字节；路径与权限属于 L2。
 - Android 里**禁止**出现 `su` / `Runtime.exec` / `ProcessBuilder`：非 root 设备也要能用。
 
+## 运行时依赖
+
+- Windows 端需要**系统 Python 3.10+**（`numpy`）。找解释器的顺序：`TERRAXALEID_PYTHON` 环境变量 →
+  `PATH` 里的 `python.exe` → `%LOCALAPPDATA%\Programs\Python\Python3*` → `%ProgramFiles%\Python3*`。
+  找不到时界面直接报「找不到 Python」。分发时把 `engine/`（`engine_cli.py`、`mapfmt.py`、`worldfmt.py`）
+  放在 exe 旁边即可。
+- Android 端不依赖 Python：Kotlin 实现直读存档。
+
 ## 改动的硬约定
 
-改任何解析规则，必须同步三份实现（Python / C# / Kotlin），改完 `scripts\verify-all.ps1` 必须全绿。
+改任何解析规则，必须同步 **Python 与 Kotlin 两份**实现（C# 已冻结，不再跟进），改完
+`scripts\verify-all.ps1` 必须全绿。Python 是唯一参考实现；Kotlin 与它的逐格一致性由
+`GridDigest` 互验，这条不能松。
 以下不变量写错会静默出错图：
 
 1. `Type` 是 **1-based** 调色板索引，`tile` 段起点是 `1`。

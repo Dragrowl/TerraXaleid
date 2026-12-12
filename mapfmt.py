@@ -58,7 +58,7 @@ import numpy as np
 
 REVISION = 68
 FILE_VERSION = 33097          # 1.4.6
-FILE_VERSIONS = (33094, 33097)  # 1.4.5.x, 1.4.6.x
+FILE_VERSIONS = (329, 33094, 33097)  # .map payload: 1.4.5 writes 329; keep the older two for tolerance
 
 
 @dataclass
@@ -308,3 +308,121 @@ def write_map(path: str, hdr: MapHeader, types: np.ndarray, lights: np.ndarray,
     with open(path, "wb") as fh:
         fh.write(buf)
     return len(buf)
+
+# ── 真格式（1.4.6 / map version 329）──────────────────────────────────────────
+# 游戏自己写出来的 body 是「裸 deflate + 位域 RLE」，不是 app 里那套 64×64 zlib 块。
+# 每条记录第一个字节 b3：
+#   bit0  后面跟一个附加字节 b4
+#   bit1-3 seg：0=未探索 1=tile 2=liquid 6=深度背景（按行取带） 7=背景带内索引
+#   bit4  type 还要跟一个高字节
+#   bit5  light 字节存在（不写即视为 255）
+#   bit6  run <= 255，跟 1 字节
+#   bit7  run >  255，跟 2 字节（小端）
+# run 存的是「重复次数 - 1」。
+
+def _emit_run(b3_run_bits: int, run: int, out: bytearray) -> None:
+    """Append the run field; b3 already carries bit6/bit7."""
+    if not (b3_run_bits & 0xC0):
+        return
+    if b3_run_bits & 0x80:
+        out.append(run & 0xFF)
+        out.append((run >> 8) & 0xFF)
+    else:
+        out.append(run & 0xFF)
+
+
+def _run_bits(run: int) -> int:
+    if run <= 0:
+        return 0
+    return 0x80 if run > 255 else 0x40
+
+
+def write_map_rle(path: str, hdr: "MapHeader", types: np.ndarray, lights: np.ndarray,
+                  colors: np.ndarray, world=None, level: int = 9) -> int:
+    """Serialise into the RLE body the game itself writes (map release 329).
+
+    Writer semantics, straight out of MapHelper.SaveMap:
+      Type <  wallPosition  -> seg 1 + (Type - tilePosition)      [tile]
+      Type <  liquidPosition-> seg 2 + (Type - wallPosition)      [wall]
+      Type <  skyPosition   -> seg 3..5 + (Type - liquidPosition) [liquid]
+      Type <  dirtPosition  -> seg 6, no type byte                [sky band]
+      Type <  hellPosition  -> seg 7 + band index                 [dirt / rock]
+      else                  -> seg 6, no type byte                [hell]
+    The reader picks the band from the row (Main.worldSurface / rockLayer /
+    UnderworldLayer), so a seg-7 record must carry its index byte.
+    """
+    w, h = hdr.width, hdr.height
+    tile_pos = hdr.tile_base
+    wall_pos = hdr.wall_base
+    liquid_pos = hdr.liquid_base
+    sky_pos = hdr.sky_base
+    dirt_pos = hdr.dirt_base
+    rock_pos = hdr.rock_base
+    hell_pos = hdr.hell_base
+
+    body = bytearray()
+
+    def classify(t):
+        """-> (seg, type_byte_or_None, extra_high_bit, b4)"""
+        if t <= 0:
+            return (0, None, False, 0)
+        if t < wall_pos:
+            v = t - tile_pos
+            return (1, v, v > 255, 0)
+        if t < liquid_pos:
+            v = t - wall_pos
+            return (2, v, v > 255, 0)
+        if t < sky_pos:
+            v = t - liquid_pos
+            if v == 3:
+                return (3, None, False, 0x40)   # 蜂蜜：seg 3 + b4 0x40
+            return (3 + v, None, False, 0)
+        if t < dirt_pos:
+            return (6, None, False, 0)       # sky band
+        if t < hell_pos:
+            v = t - rock_pos if t >= rock_pos else t - dirt_pos
+            v = max(0, min(255, v))
+            return (7, v, False, 0)          # dirt / rock band index
+        return (6, None, False, 0)           # hell band
+
+    for y in range(h):
+        x = 0
+        while x < w:
+            t = int(types[x, y])
+            lt = int(lights[x, y])
+            seg, tbyte, high, b4 = classify(t)
+
+            run = 0
+            while x + run + 1 < w:
+                nt = int(types[x + run + 1, y])
+                nlt = int(lights[x + run + 1, y])
+                nseg, ntbyte, nhigh, nb4 = classify(nt)
+                if nseg != seg or nlt != lt or ntbyte != tbyte or nb4 != b4:
+                    break
+                run += 1
+
+            b3 = (seg << 1) | _run_bits(run)
+            if b4:
+                b3 |= 0x01
+            if tbyte is not None and high:
+                b3 |= 0x10
+            if lt != 255:
+                b3 |= 0x20
+            body.append(b3)
+            if b3 & 0x01:
+                body.append(0x40)
+            if tbyte is not None:
+                body.append(tbyte & 0xFF)
+                if b3 & 0x10:
+                    body.append((tbyte >> 8) & 0xFF)
+            if lt != 255:
+                body.append(lt & 0xFF)
+            _emit_run(b3, run, body)
+
+            x += run + 1
+
+    packed = zlib.compress(bytes(body), level)[2:-4]
+    blob = bytearray(hdr.raw) + packed
+    with open(path, "wb") as fh:
+        fh.write(blob)
+    return len(blob)

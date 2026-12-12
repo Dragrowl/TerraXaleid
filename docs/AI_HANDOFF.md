@@ -114,8 +114,8 @@ G:\terramap\
 
 | 想改的东西 | 先看这里 |
 |---|---|
-| 地图颜色/优先级、某格显示不对 | `csharp\TerraXaleid.Core\Reveal.cs`（+ `PcMapFormat.cs` 的 `BackgroundFor`）；同步改 `kotlin\...\Reveal.kt` 与 `reveal.py` |
-| PC `.map` 写坏了/游戏拒收 | `csharp\TerraXaleid.Core\PcMapFormat.cs`（层号、option 表、deflate、`TryVerify`） |
+| 地图颜色/优先级、某格显示不对 | `csharp\TerraXaleid.Core\Reveal.cs`（背景带、优先级都在这里）；同步改 `kotlin\...\Reveal.kt` 与 `reveal.py` |
+| PC `.map` 写坏了/游戏拒收 | `csharp\TerraXaleid.Core\MapWriter.cs`（头部借用）+ `MapFile.cs`（zlib、chunk 布局、回读）。`PcMapFormat` 已在 0.1.1-alpha1 删除 |
 | 手机 `.map` 读写 | `MapFile.cs` / `MapHeader.cs`（C#）与 `MapFile.kt` / `MapHeader.kt`（Kotlin） |
 | 世界解析（`.wld` 头、RLE、层位） | `WorldFile.cs`（C#，17 KB，最大）、`WorldFile.kt`、`worldfmt.py` |
 | Android 界面/交互 | `android\...\ui\AppRoot.kt`（56 KB，世界页+角色页+主壳）、`SettingsScreen.kt`、`RestoreScreen.kt`、`Theme.kt` |
@@ -154,8 +154,8 @@ MapFile.Read(ReadOnlySpan<byte>) → MapData
 MapFile.Write(MapHeader, MapData, int level = 9) → byte[]
 MapHeader.Parse(ReadOnlySpan<byte>, out int consumed); MapHeader.Create(...);
 MapHeader.IsSupportedVersion(int); MapHeader.ChunkGrid(w, h)
-PcMapFormat.Write(...); PcMapFormat.TryVerify(byte[] image, int w, int h, out long cells, out string? error);
-PcMapFormat.CellLayer
+MapWriter.Write(World world, IEnumerable<string>? templates, RevealOptions? options, out MapHeader header, out string? template, int maxTileId = 754, int maxWallId = 367);
+CellLayer（`Reveal` 内部枚举）
 PlayerMaps.MapFileNameForWorld(guid) / GuidFromMapFileName(name) / PlayerNameFromDirectory(dir)
 Reveal.Build(header, world, RevealOptions?) / Reveal.Write(...)
 TileOptions.FromMapHeader(bytes) / FromFile(path) / FromFirstReadable(paths, out source)
@@ -206,7 +206,7 @@ Zlib.Decompress(payload) / Compress(data, level)
 
 ### 6.1 PC 地图地狱带背景（`9fd5b03`，0.1.0-rc.18）
 
-- **改了什么**：`PcMapFormat.BackgroundFor` 从「一律 layer 7」改为「一律 layer 6 / 下标 0」。
+- **改了什么**：当时改的是 `PcMapFormat.BackgroundFor`（layer 7 → layer 6）。0.1.1-alpha1 起这条函数随 `PcMapFormat` 一起删除，背景带由 `Reveal` 按行计算。
 - **为什么**：Terraria 的 PC 地图把「深度背景」交给游戏按行选带；工具硬写 layer 7 等于替游戏做了错误决定，地狱因此显示成洞穴色。
 - **影响**：PC 端点亮图与手机端观感一致；天空、地表、洞穴、地狱四段背景全部由游戏正确渲染，不再需要工具猜颜色。
 - **顺带**：`TileOptions` 的 `count > 1` 判据 + 读取侧 LSB-first，修掉了「无模板时数据起点后移」这一类隐性损坏。
@@ -239,6 +239,7 @@ Zlib.Decompress(payload) / Compress(data, level)
 | P1 | 模拟器「检查更新」三态实测 | 有新版本 / 已最新 / 失败（含无 Release 的 404 分支） |
 | ~~P2~~ | ~~`docs/ARCHITECTURE.md` 的 Windows 章节重写~~ | **已完成**（2026-11-30，Windows 章节改为 WPF 已实现、版本号同号、打包形态两个文件） |
 | ~~P2~~ | ~~根 `VERSION` 更新或删除~~ | **已完成**（2026-11-30，改为 `0.1.0-rc.18`） |
+| P2 | **存档名 / 角色名里的富文本标记渲染** | 世界名和角色名常带 Terraria 的富文本标记，例如 `[C/FF2619:言寺全物品（大师）]`，现在三端都把整串原样显示。纯展示层（L1 不动），按 `[tag:params:text]` 解析：`[c/RRGGBB:text]` 上色（必做，纯文本即可实现）；`[i:netID]` / `[i/sN:netID]` 内联物品图标（依赖贴图集，可先降级成「物品 #ID」文本）；`[n:]` `[g:]` `[a:]` `[d:]` `[p:]` `[m:]` `[s:]` 按类型降级为纯文本；未知标签原样保留，不要吞字符。截断省略号要把图标宽度算进去；搜索与排序仍用原始字符串。三端各自实现（WPF `TextBlock`+`Run` / Compose `AnnotatedString`），语义对齐。 |
 | P2 | A3 跨平台地图转码（PC ↔ 手机） | 排在 0.1.1；Kotlin 现在没有 PC 写出能力 |
 | ~~P3~~ | ~~Windows 端是否并入 `rc/0.1.0` 里程碑~~ | **已定**：维护者 2026-11-30 确认并入，Windows 改为 `0.1.0-rc.18` |
 | P3 | 技术债：`AppRoot.kt`(56 KB)、`MainWindow.xaml.cs`(51 KB) 单体过大 | 不要为了「整洁」擅自拆分，见 §10 |

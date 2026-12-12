@@ -7,7 +7,7 @@
 | 语言 | 位置 | 怎么跑 | 结果 | 真实存档校验 |
 |---|---|---|---|---|
 | Python | 仓库根 `*.py` | `python selftest.py` | PASS | 是，黄金样本来源 |
-| C# | `csharp/TerraXaleid.Core`、`csharp/TerraXaleid.SelfTest` | `dotnet build` + `dotnet run`（`net10.0`，零 NuGet） | PASS，0 警告 0 错误 | 是，与 Python **逐字节一致**；另含 PC `fileVersion 326` 的读写（`PcMapFormat`） |
+| C# | `csharp/TerraXaleid.Core`、`csharp/TerraXaleid.SelfTest` | `dotnet build` + `dotnet run`（`net10.0`，零 NuGet） | PASS，0 警告 0 错误 | 是，与 Python **逐字节一致**；PC `.map` 统一由 `MapWriter` + `MapFile` 写出（0.1.1-alpha1 起不再有第二套编码器） |
 | Kotlin | `kotlin/src/main/kotlin/io/terraxaleid/core` | `scripts\verify-kotlin.ps1`（离线 `kotlin-compiler-embeddable` 或 gradle） | PASS | 是，靠 `GridDigest` 判等价 |
 
 Android 的 `core` 模块通过 `sourceSets.main.kotlin.srcDir("../../kotlin/src/main/kotlin")`
@@ -63,8 +63,8 @@ C# 与 Python 的整文件 sha256 也相同（`ABEBD4AB…1290150`，2,179,420 B
 
 ## 遗留项
 
-- 移动版只认 `33094`；PC/Steam 的 `326`（1.4.5）由 C# 的 `PcMapFormat` 单独处理，历史版本
-  `318` / `316` / `315` 会在 `--reveal-pc` 里被明确拒绝，不写文件。
+- 移动版只认 `33094`；PC/Steam 的 `33097`（1.4.6）与 `326`（1.4.5）都走同一条 `MapWriter` 路径，
+  版本号优先从真实存档的头部继承；`318` / `316` / `315` 这类更老的头部只会作为模板被读入，不会被新写出来。
 - 两种格式之间还没有转换器（PC 图拿到手机、或反过来都用不了）。
 - `kotlin/.tools`（编译器 jar，约 120 MB）只在本机存在，不进版本库；换机器由
   `verify-kotlin.ps1` 如实报 `toolchain: unavailable`（退出码 2）。

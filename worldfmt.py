@@ -61,6 +61,32 @@ def _read_string7(buf: bytes, pos: int) -> tuple[str, int]:
     return buf[pos:pos + length].decode("utf-8"), pos + length
 
 
+def _read_layers_spec(d: bytes, fmt: int) -> tuple[float, float]:
+    """Read (worldSurface, rockLayer) at the documented offset.
+
+    Same byte walk as read_meta() up to the layer pair: these are the values the
+    game itself loads into Main.worldSurface / Main.rockLayer.
+    """
+    nsec = struct.unpack_from('<h', d, 24)[0]
+    offsets = struct.unpack_from(f'<{nsec}i', d, 26)
+    p = offsets[0]
+    _name, p = _read_string7(d, p)
+    _seed, p = _read_string7(d, p)
+    p += 8
+    p += 16
+    p += 4
+    p += 16
+    p += 8
+    p += 4
+    p += seed_flag_count(fmt)
+    p += 8
+    p += 8
+    p += 1
+    p += 12 + 16 + 12 + 16 + 12
+    p += 8
+    return struct.unpack_from('<dd', d, p)
+
+
 def _find_layer_floats(section1: bytes, height: int) -> tuple[float, float]:
     """Locate the (worldSurface, rockLayer) float64 pair inside section 1.
 
@@ -113,7 +139,12 @@ def load(path: str) -> World:
     game_mode = struct.unpack_from("<i", d, p)[0]   # 0 classic 1 expert 2 master 3 journey
 
     section1 = d[s1:offsets[1]]
-    surface, rock = _find_layer_floats(section1, height)
+    try:
+        surface, rock = _read_layers_spec(d, fmt)
+        if not (50.0 < surface < height and surface + 8 < rock < height):
+            raise ValueError('layer pair out of range')
+    except Exception:
+        surface, rock = _find_layer_floats(section1, height)
 
     tiles = np.full((width, height), -1, dtype=np.int16)
     walls = np.full((width, height), -1, dtype=np.int16)
@@ -209,7 +240,9 @@ def difficulty_label(game_mode: int, for_the_worthy: bool) -> str:
     return DIFFICULTY_LABELS.get(game_mode, f"未知({game_mode})")
 
 
-WORLD_FORMATS = (326, 329)      # 1.4.5.x, 1.4.6.x
+FMT_MIN = 200                  # anything at or above this has the header we parse;
+                               # older saves (1.4.3/1.4.4) only differ after the layers
+WORLD_FORMATS = (316, 318, 326, 329)   # kept for callers that enumerate known builds
 
 
 def seed_flag_count(fmt: int) -> int:
@@ -229,8 +262,8 @@ def read_meta(path: str) -> dict:
     fmt = struct.unpack_from("<i", d, 0)[0]
     if d[4:11] != b"relogic":
         raise ValueError("not a Terraria world file")
-    if fmt not in WORLD_FORMATS:
-        raise ValueError(f"unsupported world format {fmt} (expected one of {WORLD_FORMATS})")
+    if fmt < FMT_MIN:
+        raise ValueError(f"unsupported world format {fmt} (expected >= {FMT_MIN})")
     nsec = struct.unpack_from("<h", d, 24)[0]
     offsets = struct.unpack_from(f"<{nsec}i", d, 26)
 

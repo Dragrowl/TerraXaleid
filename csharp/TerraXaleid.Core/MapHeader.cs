@@ -208,7 +208,7 @@ public sealed class MapHeader
         int maxTileId,
         int maxWallId,
         uint revision = 1,
-        int version = DesktopFileVersion)
+        int version = FileVersion)
     {
         if (width <= 0 || height <= 0) throw new ArgumentOutOfRangeException(nameof(width), "world size must be positive");
         if (maxTileId <= 0) throw new ArgumentOutOfRangeException(nameof(maxTileId));

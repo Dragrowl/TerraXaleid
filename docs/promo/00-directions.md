@@ -11,7 +11,7 @@
 | # | 卖点（可用于字幕/旁白） | 证据来源 |
 |---|---|---|
 | S1 | 整张世界地图一次点亮，一格黑区都不剩 | 实测：Windows 端点「点亮所选」后 `鸡` 的 `.map` 1848 KB → 1820 KB，游戏中按 M 整图点亮（CHANGELOG rc.18 记录实机取色） |
-| S2 | **世界文件一个字节不动**，只写 `.map` 缓存 | `PcMapFormat.WritePcMap` 只写 `.map`；`AGENTS.md` 硬约束；`AI_HANDOFF.md §2.5`「任何对 `.wld` 的写操作——设计上永远不做」 |
+| S2 | **世界文件一个字节不动**，只写 `.map` 缓存 | `MapWriter` 只写 `.map`；`AGENTS.md` 硬约束；`AI_HANDOFF.md §2.5`「任何对 `.wld` 的写操作——设计上永远不做」 |
 | S3 | 手机端不需要电脑、不需要 adb | README「这工具能干什么」第 1 行；Android 走 Shizuku 直读写 |
 | S4 | 写前自动备份，一键撤销 | 实测：点「撤销本次」后文件字节数与 mtime 完整还原；`.map → .bak → .bak1 → .bak2`（上限 2 份） |
 | S5 | 可把地图删回全黑，重新探索 | UI「删除地图（全黑）」；`AI_HANDOFF §2.1` |

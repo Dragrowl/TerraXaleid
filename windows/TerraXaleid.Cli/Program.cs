@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using TerraXaleid.Core;
@@ -141,7 +142,11 @@ internal static class Program
         return 0;
     }
 
-    /// <summary>Writes the desktop map format (version 326) that 1.4.5 saves use.</summary>
+    /// <summary>
+    /// Writes the PC map for a world. Same pipeline as <c>--reveal</c>: the header is borrowed from a
+    /// real save when one is available, the cells come from <see cref="Reveal"/>. Kept as its own
+    /// flag because scripts and docs call it.
+    /// </summary>
     private static int RevealPc(string[] args)
     {
         string worldPath = Value(args, "--world") ?? throw new ArgumentException("--world is required");
@@ -150,59 +155,28 @@ internal static class Program
 
         var watch = Stopwatch.StartNew();
         World world = WorldFile.Load(File.ReadAllBytes(worldPath));
-        int maxTileId = Value(args, "--max-tile") is { } t ? int.Parse(t) : 754;
-        int maxWallId = Value(args, "--max-wall") is { } w ? int.Parse(w) : 367;
         Console.WriteLine($"world       {world.Name} {world.Width} x {world.Height} (surface {world.Surface:F1}, rock {world.RockLayer:F1})");
 
-        // The per-id option counts are a property of the game version, and any map the game
-        // itself saved carries the complete table in its header.
-        TileOptions options;
-        if (Value(args, "--template") is { } template)
-        {
-            options = TileOptions.FromFile(template);
-            Console.WriteLine($"options     from {template}");
-        }
-        else if (Value(args, "--options-dir") is { } optionsDir)
-        {
-            var found = Directory.Exists(optionsDir)
-                ? Directory.GetFiles(optionsDir, "*.map", SearchOption.AllDirectories)
-                : Array.Empty<string>();
-            options = TileOptions.FromFirstReadable(found, out string? picked) ?? new TileOptions(new int[maxTileId], new int[maxWallId]);
-            Console.WriteLine($"options     from {picked ?? "<none readable>"} ({found.Length} candidates)");
-        }
-        else
-        {
-            string dir = Path.GetDirectoryName(Path.GetFullPath(outPath)) ?? ".";
-            var candidates = Directory.Exists(dir)
-                ? Array.FindAll(Directory.GetFiles(dir, "*.map"), f => !f.EndsWith(".bak", StringComparison.OrdinalIgnoreCase))
-                : Array.Empty<string>();
-            options = TileOptions.FromFirstReadable(candidates, out string? source) ?? new TileOptions(new int[maxTileId], new int[maxWallId]);
-            Console.WriteLine(source is null
-                ? "options     none found in the output folder; assuming one option per id"
-                : $"options     from {source}");
-        }
+        var candidates = new List<string>();
+        if (Value(args, "--template") is { } template) candidates.Add(template);
+        candidates.Add(outPath);
+        if (Value(args, "--options-dir") is { } optionsDir && Directory.Exists(optionsDir))
+            candidates.AddRange(Directory.GetFiles(optionsDir, "*.map", SearchOption.AllDirectories));
+        string outDir = Path.GetDirectoryName(Path.GetFullPath(outPath)) ?? ".";
+        if (Directory.Exists(outDir))
+            candidates.AddRange(Array.FindAll(Directory.GetFiles(outDir, "*.map"),
+                f => !f.EndsWith(".bak", StringComparison.OrdinalIgnoreCase)));
 
+        byte[] image = MapWriter.Write(world, candidates, null, out MapHeader header, out string? source);
+        Console.WriteLine(source is null
+            ? $"template    generated {header.Version} header"
+            : $"template    {source} (version {header.Version})");
+        Console.WriteLine($"encoded     {image.Length} bytes in {watch.ElapsedMilliseconds} ms");
 
-        using var buffer = new MemoryStream();
-        PcMapFormat.Write(
-            buffer,
-            options,
-            world.Name,
-            world.WorldId,
-            world.Width,
-            world.Height,
-            maxTileId,
-            maxWallId,
-            world.Tiles,
-            world.Walls,
-            world.LiquidAmounts,
-            world.LiquidKinds,
-            (float)world.Surface,
-            (float)world.RockLayer,
-            world.UnderworldLayer);
-
-        byte[] image = buffer.ToArray();
-        Console.WriteLine($"encoded     {image.Length} bytes in {watch.ElapsedMilliseconds} ms (version {PcMapFormat.FileVersion})");
+        MapData check = MapFile.Read(image);
+        if (check.ExploredCount() != (long)world.Width * world.Height)
+            throw new TerrariaFormatException($"round-trip lost cells: {check.ExploredCount()}");
+        Console.WriteLine($"verify      ok, {check.ExploredCount():N0} cells");
 
         if (dryRun)
         {
@@ -260,21 +234,23 @@ internal static class Program
         Console.WriteLine($"target      {mapPath}");
 
         World world = WorldFile.Load(bytes);
-        TileOptions options = TileOptions.FromFirstReadable(
-                Directory.Exists(playerDir) ? Directory.GetFiles(playerDir, "*.map") : Array.Empty<string>(), out string? template)
-            ?? TileOptions.FromFirstReadable(Directory.Exists(Path.Combine(saveRoot, "Players")) ? Directory.GetFiles(Path.Combine(saveRoot, "Players"), "*.map", SearchOption.AllDirectories) : Array.Empty<string>(), out template)
-            ?? new TileOptions(new int[754], new int[367]);
-        Console.WriteLine(template is null ? "options     no template found; one option per id" : $"options     from {template}");
 
-        using var buffer = new MemoryStream();
-        PcMapFormat.Write(buffer, options, world.Name, world.WorldId, world.Width, world.Height, 754, 367,
-            world.Tiles, world.Walls, world.LiquidAmounts, world.LiquidKinds,
-            (float)world.Surface, (float)world.RockLayer, world.UnderworldLayer);
-        byte[] image = buffer.ToArray();
+        var candidates = new List<string> { mapPath };
+        if (Directory.Exists(playerDir)) candidates.AddRange(Directory.GetFiles(playerDir, "*.map"));
+        string playersRoot = Path.Combine(saveRoot, "Players");
+        if (Directory.Exists(playersRoot))
+            candidates.AddRange(Directory.GetFiles(playersRoot, "*.map", SearchOption.AllDirectories));
 
-        if (!PcMapFormat.TryVerify(image, world.Width, world.Height, out long cells, out string? error))
+        byte[] image = MapWriter.Write(world, candidates, null, out MapHeader header, out string? template);
+        Console.WriteLine(template is null
+            ? $"template    generated {header.Version} header"
+            : $"template    {template} (version {header.Version})");
+
+        MapData readback = MapFile.Read(image);
+        long cells = readback.ExploredCount();
+        if (cells != (long)world.Width * world.Height)
         {
-            Console.WriteLine($"verify      FAIL {image.Length} bytes: {error}");
+            Console.WriteLine($"verify      FAIL {image.Length} bytes: read-back lost cells ({cells:N0})");
             return 1;
         }
 

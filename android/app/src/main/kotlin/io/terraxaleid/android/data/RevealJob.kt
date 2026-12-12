@@ -196,6 +196,18 @@ object RevealJob {
         check(back.header.width == width && back.header.height == height) { "回读尺寸不一致" }
         val expected = width * height
         val explored = back.exploredCount()
-        check(explored == expected) { "回读仅 $explored/$expected 格已点亮" }
+        if (explored != expected) {
+            var first = -1
+            for (i in back.lights.indices) {
+                if ((back.lights[i].toInt() and 0xFF) <= 18) { first = i; break }
+            }
+            val x = if (first >= 0) first / height else -1
+            val y = if (first >= 0) first % height else -1
+            throw IllegalStateException(
+                "回读仅 $explored/$expected；首处暗格 x=$x y=$y " +
+                    "type=${if (first >= 0) back.types[first].toInt() and 0xFFFF else -1} " +
+                    "light=${if (first >= 0) back.lights[first].toInt() and 0xFF else -1}"
+            )
+        }
     }
 }

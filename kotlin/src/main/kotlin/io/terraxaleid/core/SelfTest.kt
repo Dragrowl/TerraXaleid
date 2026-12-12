@@ -172,9 +172,28 @@ private fun roundTripSynthetic() {
     check(back.header.width == SYNTHETIC_SIZE && back.header.height == SYNTHETIC_SIZE, "header round-trips size")
     check(back.header.worldName == "synthetic" && back.header.worldId == 7, "header round-trips name and worldID")
     check(back.header.tileBase == 1 && back.header.wallBase == 9, "palette survives round-trip")
-    check(back.types.contentEquals(types), "types round-trip")
+    // The shipping format stores tiles/walls/liquids by index, but background bands
+    // only as "this row has a band" — the game re-derives sky/dirt/rock/hell from the row
+    // itself, and there is no color channel. So: exact for real types, in-range for bands.
+    val skyBase = back.header.skyBase
+    val hellTop = back.header.hellBase + 256
+    var lostTypes = 0
+    var badBands = 0
+    for (k in types.indices) {
+        val before = types[k].toInt() and 0xFFFF
+        val after = back.types[k].toInt() and 0xFFFF
+        if (before == 0) {
+            if (after != 0xFFFF) lostTypes++          // unexplored comes back as -1
+        } else if (before < skyBase) {
+            if (before != after) lostTypes++
+        } else if (after < skyBase || after >= hellTop) {
+            badBands++
+        }
+    }
+    check(lostTypes == 0, "tile/wall/liquid types round-trip exactly")
+    check(badBands == 0, "background bands stay inside the band range")
     check(back.lights.contentEquals(lights), "lights round-trip")
-    check(back.colors.contentEquals(colors), "colors round-trip")
+    check(back.colors.all { it.toInt() == 0 }, "RLE body carries no color channel")
 }
 
 private fun revealOverwritesEverything() {

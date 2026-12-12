@@ -111,7 +111,7 @@
                                Visibility="Collapsed" />
                     <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                                   Margin="20,0,0,12">
-                        <ItemsControl x:Name="WorldList" Margin="0,58,8,0">
+                        <ItemsControl x:Name="WorldList" Margin="0,58,8,0" VerticalAlignment="Top">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <UniformGrid Rows="0"
@@ -121,6 +121,7 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <Border Margin="0,0,12,12"
+                                            Height="118" VerticalAlignment="Top" ClipToBounds="True"
                                             MouseLeftButtonUp="OnWorldCardClick" Cursor="Hand"
                                             Focusable="True" FocusVisualStyle="{StaticResource FocusRing}"
                                             KeyDown="OnWorldCardKeyDown">
