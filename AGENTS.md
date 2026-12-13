@@ -90,6 +90,13 @@ Terraria 存档地图读写工具：输入 `.wld` 字节、输出 `.map` 字节�
 - 维护者负责推 `origin`（`https://github.com/Dragrowl/TerraXaleid.git`）；代理不自行 push，不改写历史。
 - 不加代理工具署名（`Generated with …` 之类）。
 
+## 文档卫生（硬性）
+
+- **任何进仓库的文件都不得出现本机绝对路径**（盘符开头的取证路径、`C:\Users\...`、工作目录下的私有目录）。写脚本位置时用仓库内相对路径，写存档位置时用 `%USERPROFILE%\Documents\My Games\Terraria\...`。
+- **不得出现个人世界名、角色名、账号名**。举例时用 `<world>`、`<player>` 占位。
+- 提交前先跑 `python scripts/check-privacy.py`（`pre-commit` 钩子已挂，命中会直接拦下）。误报请改脚本白名单，不要在文档里留例外。
+- 这条是 2026-12-13 事故的教训：一次 `docs:` 提交把本机取证路径与个人世界名带进了公开仓库。
+
 ## 入口
 
 - [文档索引](docs/INDEX.md)
