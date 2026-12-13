@@ -15,8 +15,8 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $android = Join-Path $root 'android'
-$gradle = 'F:\Android\gradle\gradle-8.9\bin\gradle.bat'
-$env:JAVA_HOME = 'C:\Program Files\Java\jdk-21'
+$gradle = '<local-path>
+$env:JAVA_HOME = '<local-path> Files\Java\jdk-21'
 
 $buildFile = Join-Path $android 'app\build.gradle.kts'
 $versionName = (Select-String -Path $buildFile -Pattern 'versionName\s*=\s*"([^"]+)"').Matches[0].Groups[1].Value

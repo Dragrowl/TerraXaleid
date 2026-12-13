@@ -50,7 +50,7 @@
 
 - **Windows 端被 AGENTS.md 标为「未获准进 rc/0.1.0」**：功能可用，但里程碑归属需维护者拍板（待确认）。
 - **Kotlin 端没有 PC `.map` 写出实现**（只有手机格式 + 世界解析 + `SelfTest`）：所以 Android 端无法处理 PC 存档的地图；跨平台转码（A3）排在 0.1.1。
-- **地图缩略图**（`docs/assets/shots/*.png`、Windows `Assets/theme_preview_*.png`）由程序渲染生成，字体用了 `G:\terramap\.local-fonts\endfield_by_butan.ttf`（`.gitignore` 已忽略该目录）——**换机器后若不重新渲染，图不会自己更新**。
+- **地图缩略图**（`docs/assets/shots/*.png`、Windows `Assets/theme_preview_*.png`）由程序渲染生成，字体用了 `.local-fonts\endfield_by_butan.ttf`（`.gitignore` 已忽略该目录）——**换机器后若不重新渲染，图不会自己更新**。
 - **真机验证未完成**：`0.1.0-rc.18` 还没装到维护者真机（V2505A，需新的无线调试端口）；模拟器（MuMu 12，Android 15 / API 35）上已装 rc.18 并启动过。
 
 ### 2.3 正在做 / 被暂停
@@ -93,7 +93,7 @@
 ## 4. 项目架构（改东西去哪找）
 
 ```
-G:\terramap\
+
 ├─ worldfmt.py / mapfmt.py / reveal.py / deploy.py / players.py / selftest.py   L1 Python
 ├─ csharp\TerraXaleid.Core\        L1 C#（唯一被 Windows/CLI 共用的核心）
 ├─ csharp\TerraXaleid.SelfTest\    C# 自检（RESULT: PASS 才能发版）
@@ -275,7 +275,7 @@ Zlib.Decompress(payload) / Compress(data, level)
 2. **三语言同步**：任何解析规则的改动，Python / C# / Kotlin 三份都要改，并且 `scripts\verify-all.ps1` 全绿。
 3. **自检**：C# `dotnet run --project csharp\TerraXaleid.SelfTest -c Release` 必须 `RESULT: PASS`；Kotlin 有 `SelfTest.kt`；Python `python selftest.py`。
 4. **构建**：
-   - Android：`powershell -ExecutionPolicy Bypass -File scripts\package-apk.ps1`（gradle `F:\Android\gradle\gradle-8.9\bin\gradle.bat`，`JAVA_HOME=C:\Program Files\Java\jdk-21`，签名 `android\keystore\terramap-release.jks`，产物 `dist\TerraXaleid-<versionName>.apk`）。
+   - Android：`powershell -ExecutionPolicy Bypass -File scripts\package-apk.ps1`（gradle `<local-path>`，`JAVA_HOME=<local-path> Files\Java\jdk-21`，签名 `android\keystore\terramap-release.jks`，产物 `dist\TerraXaleid-<versionName>.apk`）。
    - Windows：`dotnet publish`（framework 版 + self-contained 单文件版）+ `scripts`…（Inno Setup 脚本 `windows\installer\TerraXaleid.iss`，输出 `dist\TerraXaleid-<ver>-win-x64-setup.exe`）。
 5. **版本与产物**：`dist/` 文件名**只带 versionName**（`TerraXaleid-0.1.0-rc.18.apk`），不带 `-release`、`-shizuku` 这类定语；单文件产物**不再套 zip**；tag 带 `v`（`v0.1.0-rc.18`），Release 标题**不带** `v`。
 6. **提交流程**：`type(scope): summary`（如 `fix(core): …`、`feat(android): …`、`docs: …`）；一次提交聚焦一件事；不提交 `dist/` 二进制。
@@ -342,11 +342,11 @@ Zlib.Decompress(payload) / Compress(data, level)
 
 - **push 与 GitHub API 都必须走代理**：`-Proxy http://127.0.0.1:7890`；实测 7891/7897/10808/10809/1080/8080 均未监听，7890 才是通的。
 - 本机**没有 `gh` CLI**；凭据在 Windows 凭据管理器，用 `("protocol=https`nhost=github.com`n`n" | git credential fill)` 能取到 `username=Dragrowl` 与 40 字符 `gho_` token。
-- PowerShell 里 **`[IO.File]` 一律绝对路径**：相对路径会解析到 `F:\DSH_Workspace\` 而不是仓库。
+- PowerShell 里 **`[IO.File]` 一律绝对路径**：相对路径会解析到 `workspace/` 而不是仓库。
 - **双引号 here-string `@"…"@` 写 Markdown 会产生 NUL 字节**（`git diff --stat` 显示 `Bin`）；一律用单引号 `@'…'@` 或字符串数组，写完 `ReadAllBytes` 数 NUL/CR。
 - **把 `[IO.File]::WriteAllText(...)` 包进双引号会变成字符串输出、静默不写文件** —— 别用 `"$(...)"` 包裹 IO 调用。
 - `Get-Content` 在 PS 5.1 下按 ANSI 解码会把中文变乱码：读内容优先用编辑器/`read` 工具或 `[IO.File]::ReadAllText`（绝对路径）。
-- Inno Setup 需要显式调用：`& 'C:\Users\l686l\AppData\Local\Programs\Inno Setup 6\ISCC.exe' windows\installer\TerraXaleid.iss`。
+- Inno Setup 需要显式调用：`& '%USERPROFILE%\AppData\Local\Programs\Inno Setup 6\ISCC.exe' windows\installer\TerraXaleid.iss`。
 - 打包前先 `Get-Process TerraXaleid | Stop-Process -Force`，否则 `MSB3027`（文件被占用）。
 
 ### 11.4 安卓专属

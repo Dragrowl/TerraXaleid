@@ -85,7 +85,7 @@
 - **Windows（`0.1.0-rc.18`，原 `0.1.0-beta.5`）**
   - 修 PC 地图地狱层无墙背景被画成洞穴色。根因：`PcMapFormat` 把「没有 tile、没有墙」的格子一律写成 layer 7（dirt/rock 背景表，下标 0），等于把每一层都钉死在地表/岩石那套背景上，地狱因此和洞穴同色、两者没有分界线。游戏自己的写法是：地表以上留空，**地表以下的无墙空格子一律写 layer 6（Sky）**，由游戏按行挑选背景带（地表棕、洞穴灰、地狱暗棕黑）。现在 `BackgroundFor` 就按这个规则写 layer 6 / 下标 0，不再输出 layer 7。
   - 顺带修 `TileOptions` 缺省表：无模板时计数为 0 被当成“多 option”，会写出全 1 位图并让数据起点后移；现在只把大于 1 的计数当作多变体，读取侧位序也统一为 LSB-first。
-  - 验证：用世界 `柔弱的颤抖几把`（6400×1800）重新生成 PC `.map`（1,845,931 B）后进游戏按 `M`，整图正常点亮；放大取色：洞穴带背景 `121,121,121`、地狱带背景 `50,45,39`（目标 `#312821` = `49,40,33`），两层之间有清晰分界线，天空恢复为游戏自绘的蓝色。`TerraXaleid.SelfTest` → `RESULT: PASS`。
+  - 验证：用世界 `<world>`（6400×1800）重新生成 PC `.map`（1,845,931 B）后进游戏按 `M`，整图正常点亮；放大取色：洞穴带背景 `121,121,121`、地狱带背景 `50,45,39`（目标 `#312821` = `49,40,33`），两层之间有清晰分界线，天空恢复为游戏自绘的蓝色。`TerraXaleid.SelfTest` → `RESULT: PASS`。
   - **版本号并入 `rc` 线**：维护者确认 Windows 端不再单占 `beta.*` 序列，改用与 Android 相同的 `0.1.0-rc.18`（`TerraXaleid.App.csproj`、`TerraXaleid.iss` 同步；`AGENTS.md` 里「Windows 不进 rc」的旧约定作废）。
 - **发布形态（Windows 侧只留两个文件）**
   - 产出 `TerraXaleid-0.1.0-rc.18-win-x64-setup.exe`（Inno Setup 逐用户安装）与 `TerraXaleid-0.1.0-rc.18-win-x64-singlefile.exe`（自包含单文件，免运行时）。
@@ -428,7 +428,7 @@
 ### Removed
 - `res/font/endfield_by_butan.ttf`：萨卡兹语字体只服务于那三张主题缩略图，不再随 APK 分发，也不在仓库里留副本。
   将来做 Windows 版需要它时，按 <https://github.com/lhclbt/Endfield_Font> 重新取。
-- `docs/shots/`：截图工程的源码副本（Kotlin 源、manifest、build 脚本）。工程本体仍在仓库外的 `G:\terramap-shots\`。
+- `docs/shots/`：截图工程的源码副本（Kotlin 源、manifest、build 脚本）。工程本体仍在仓库外的 `.-shots\`。
 - `res/drawable/theme_thumb_{auto,light,dark}.xml`：占位矢量，主题卡已改用实机截图。
 
 ### Changed

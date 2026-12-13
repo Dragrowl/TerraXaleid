@@ -33,7 +33,7 @@
 | # | 卖点 | 判定 | 证据 |
 |---|---|---|---|
 | S1 | 整张地图一次点亮，无黑区 | ✅ **成立** | maintainer 实机按 M 验证记录（CHANGELOG rc.18，含取色 `121,121,121` / `50,45,39`）；我这边点亮产物 1,863,180 B 可解码出 6,114,783 个有效格 |
-| S2 | 世界文件一字节不动 | ✅ **成立，且有本机铁证** | 我 04:23 点亮、04:35 撤销后，`柔弱的颤抖几把.wld` 仍是 `6,963,160 B`，`LastWriteTime = 04:07:17`（＝游戏自己存档时刻，未被工具碰过）。代码侧 grep 无任何 `.wld` 写入路径，`WorldFile.cs:11` 注释 "Read-only by construction" |
+| S2 | 世界文件一字节不动 | ✅ **成立，且有本机铁证** | 我 04:23 点亮、04:35 撤销后，`<world>.wld` 仍是 `6,963,160 B`，`LastWriteTime = 04:07:17`（＝游戏自己存档时刻，未被工具碰过）。代码侧 grep 无任何 `.wld` 写入路径，`WorldFile.cs:11` 注释 "Read-only by construction" |
 | S3 | 手机端不需要电脑 / 不需要 adb | ✅ **成立** | Shizuku 路径在 Android 侧出现 121 处；全仓库 Android 代码 **0 处** `su` / `Runtime.exec` / `ProcessBuilder`；另有便携目录兜底 |
 | S4 | 写前自动备份、一键撤销 | ✅ **成立** | 实测：点亮 → 点「撤销本次」→ 文件从 1,863,180 B 还原为 1,892,790 B 且 mtime 保持 04:07:17；轮换 `.map → .bak → .bak.1 → .bak.2`（`MainWindow.xaml.cs:832` 注释与实现一致，上限 2 份） |
 | S5 | 地图删回全黑重新探索 | ✅ **成立** | `MainWindow.xaml.cs:809 OnDeleteMap`；Android 侧同功能 |
@@ -58,7 +58,7 @@
 - 模拟器已装 `io.terraxaleid.android 0.1.0-rc.18`（我升级的，原先 rc.17）；正式版 APK `0.1.0` 可直接覆盖安装。
 - Shizuku 已装（`moe.shizuku.privileged.api`）但**服务未启动**；app 首次运行停在权限引导页（「授权 Shizuku」/「所有文件访问权限」两卡）。
 - 真实 Android 截图可用于宣传片；`docs/assets/shots/*.png` 是**刻意设计的造型稿**（用 `endfield_by_butan.ttf` 明日方舟萨卡兹语字体把文字渲染成几何块，放在外观设置处专门用来**去掉有效信息、只表达主题色切换**），**不可当真实 UI 截图用**。
-- 真实地图渲染链路已验证：解码 `revealed-pc.map` → 6400×1800 图像，丛林/沙漠金字塔/雪原/地牢/地狱带全部可辨（样张 `F:\DSH_Workspace\assets\renders\map-full.png`）。
+- 真实地图渲染链路已验证：解码 `revealed-pc.map` → 6400×1800 图像，丛林/沙漠金字塔/雪原/地牢/地狱带全部可辨（样张 `workspace/assets\renders\map-full.png`）。
 
 ## 六、需要人类定调的三处措辞（影响字幕）
 

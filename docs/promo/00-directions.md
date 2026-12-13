@@ -2,7 +2,7 @@
 
 > 状态：第 5 步「产出 3–5 个创意方向 → 人类确认」。
 > 基线已确认：`scripts\verify-all.ps1` 三语言全绿 `RESULT: PASS`（python 0.9s / csharp 6s / kotlin 10.2s）。
-> 素材已验证可程序化产出：真实 PC `.map` 已解码成 6400×1800 逐格数据（6,114,783 个非空 tile 格、216 种 tile、66 种 wall），渲染样张见 `F:\DSH_Workspace\assets\renders\map-full.png`。
+> 素材已验证可程序化产出：真实 PC `.map` 已解码成 6400×1800 逐格数据（6,114,783 个非空 tile 格、216 种 tile、66 种 wall），渲染样张见 `workspace/assets\renders\map-full.png`。
 
 ---
 
@@ -10,7 +10,7 @@
 
 | # | 卖点（可用于字幕/旁白） | 证据来源 |
 |---|---|---|
-| S1 | 整张世界地图一次点亮，一格黑区都不剩 | 实测：Windows 端点「点亮所选」后 `鸡` 的 `.map` 1848 KB → 1820 KB，游戏中按 M 整图点亮（CHANGELOG rc.18 记录实机取色） |
+| S1 | 整张世界地图一次点亮，一格黑区都不剩 | 实测：Windows 端点「点亮所选」后 `<player>` 的 `.map` 1848 KB → 1820 KB，游戏中按 M 整图点亮（CHANGELOG rc.18 记录实机取色） |
 | S2 | **世界文件一个字节不动**，只写 `.map` 缓存 | `MapWriter` 只写 `.map`；`AGENTS.md` 硬约束；`AI_HANDOFF.md §2.5`「任何对 `.wld` 的写操作——设计上永远不做」 |
 | S3 | 手机端不需要电脑、不需要 adb | README「这工具能干什么」第 1 行；Android 走 Shizuku 直读写 |
 | S4 | 写前自动备份，一键撤销 | 实测：点「撤销本次」后文件字节数与 mtime 完整还原；`.map → .bak → .bak1 → .bak2`（上限 2 份） |

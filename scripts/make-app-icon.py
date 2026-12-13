@@ -35,7 +35,7 @@ def make(size=1024):
 
 base = make(1024)
 sizes = [16, 20, 24, 32, 40, 48, 64, 128, 256]
-base.save(r"G:\terramap\windows\TerraXaleid.App\Assets\app.ico",
+base.save(r"windows\TerraXaleid.App\Assets\app.ico",
           format="ICO", sizes=[(s, s) for s in sizes])
-base.resize((256, 256), Image.LANCZOS).save(r"G:\terramap\windows\TerraXaleid.App\Assets\app.png")
+base.resize((256, 256), Image.LANCZOS).save(r"windows\TerraXaleid.App\Assets\app.png")
 print("ok")

@@ -25,10 +25,40 @@
 
 ## P0 · 已知缺陷
 
-### 1. 奇异植物（Strange Plant）地图显示错误
-- 现状：地图上该物件显示为错误色块 / 不显示。已记入 `CHANGELOG.md` 的「已知问题」，本轮未修。
-- 根因未查：需要先确认它在 `.wld` 里是 tile、还是 tile + frame 组合，以及游戏侧 `MapHelper` 对它是否走特殊分支。
-- 成本：先花 30 分钟反查 `MapHelper.cs` 的 tile 映射表，再决定改 L1 还是改调色板。
+### 1. 奇异植物（Strange Plant）地图显示错误 —— 根因已定位（2026-12-13 夜）
+- 现象（用户实测）：地图上显示成「染料绿蘑菇」，靠近重新探索后变成「红色奇异植物」。
+- 根因：**`.map` 的 `Type` 不是 tile id，而是 `MapHelper.tileLookup[tileId] + baseOption`。**
+- 反编译证据（`ilspycmd -t Terraria.Map.MapHelper Terraria.exe` → `tools/video/MapHelper.u8.cs`）：
+  - `:1901 CreateMapTile`：`baseType = tileLookup[tileCache.type]`，最后
+    `return MapTile.Create((ushort)(baseType + baseOption), (byte)newLight, (byte)newColor);`
+  - `:1717-1734`：`tilePosition = 1`，遍历 `0..TileID.Count`，凡 `tileOptionCounts[t] > 0` 的 tile
+    依次占 `tileOptionCounts[t]` 个 colorLookup 槽位，`tileLookup[t]` 记起始下标。
+  - `baseOption` 由 `GetTileBaseOption(i, j, tileId, ...)` 按 frame 给出（例：tile 227 有 12 个颜色变体）。
+- 实测对照（游戏自己写的 map 1.85 MB vs `<world>.wld`，脚本 `tools/video/pair_map.py`）：
+  | wld tile | 游戏写的 Type | 我们现在写的 |
+  |---|---|---|
+  | 1 | 1 | 1 |
+  | 2 | 2 | 2 |
+  | 53 | 72 | 53 |
+  | 59 | 78 | 59 |
+  | 227（奇异植物） | 335（337 格）+338+340 | 227 |
+  | 229 | 348（654 格） | 229 |
+  | 231 | 350（54 格） | 231 |
+  | 232 | 351（412 格） | 232 |
+  全量 5,214,234 格：`type = tile` 的相符率 **0%**，233 个 tile id 全部偏移。
+- 为什么之前没发现：我们没有把「游戏写的 map」当基准校过一次；`verify-all.ps1` 只比三端互相一致，
+  三端都用同一个错误映射，所以永远 PASS。
+- 静态解析不全：正则抓 `array[t][k] = new Color(...)` 只得 471 个 tile，推算 `227 → 181`（实测 335）、
+  `53 → 50`（实测 72）—— 有一批 tile 的颜色是循环填的，抓不到。
+- 修复路线（三选一，倾向 1）：
+  1. 运行时导出（最准）：小工具加载 `Terraria.exe` 反射读 `MapHelper.tileLookup`（`:173 public static ushort[]`）
+     与 `colorLookup`，落 JSON 给三端共用。
+  2. IL 符号执行：模拟 `GenerateMapTile` 的 static ctor 填 `array` 二维表，复现 `tileOptionCounts` 累加。
+  3. 样本校准：用游戏写过的 map 按「同 tile 的 Type 众数 = baseType」反推，缺的 id 用静态表补。
+- 改动面：`mapfmt.build_arrays`（写 Type）、Kotlin `MapFile.kt`、`verify-all.ps1` 的 GridDigest 期望值；
+  C# `PcMapFormat` 已冻结，只留档。
+- 顺带：奇异植物四色要跟游戏一致，`baseOption` 需按 frame 选；整图点亮可先一律 0（颜色偏一档，不认错物件）。
+- 成本：路线 1 约 2–3 小时（含三端回归）；路线 3 约 1 小时但表不全。
 
 ### 2. 版本号命名已定：后续用 `0.1.N`
 - 决策（2026-12-13）：`0.1.1-Patch.1` 是**紧急修订版**，命名保持不动；今后不再用 `-Patch.N`，一律 `0.1.2`、`0.1.3` … `0.1.N`。
@@ -90,7 +120,7 @@
 ## P3 · 整理类
 
 ### 11. 发布物料分两处 —— **已决定不并入**
-- 决策（2026-12-13）：视频、封面、更新图继续留在 `F:\DSH_Workspace\TerraXaleid\2-视频制作\`，不并入代码仓库。发布时手工取用。
+- 决策（2026-12-13）：视频、封面、更新图继续留在 `workspace/TerraXaleid\2-视频制作\`，不并入代码仓库。发布时手工取用。
 
 ### 12. `dist/` 里堆了历史产物
 - 现状：`0.1.0` / `0.1.1` / `0.1.1-Patch.1` / 一个废弃的 `0.1.2` 目录都在。
