@@ -8,20 +8,20 @@
 
 ## P1 · 0.1 范围内必须做（原先漏记）
 
-### 0-A. 双端 Monet 动态取色
-- 目标：参考 FlClash 的主题面板，但**不做图像取色**。只保留三件事：
-  1. **内置若干套 MD3 配色**（默认紫、蓝、绿、青、黄、橙、红、中性灰，每套 light / dark / OLED 三档）；
-  2. **跟随系统**：Android 12+ 用 `dynamicLightColorScheme` / `dynamicDarkColorScheme`；Windows 读系统强调色（`HKCU\Software\Microsoft\Windows\DWM\AccentColor`，或 WinRT `UISettings.GetColorValue(UIColorType.Accent)`）；
-  3. **HEX 自定义**：一个输入框 + 校验，从 seed color 生成 tonal palette（HCT，JVM 可用 material-color-utilities）。
-- **前置依赖**：Windows 端 UI 仍是 WPF（C#），要「双端同一套 Kotlin 实现」就得先把 WPF 换到 Compose Desktop。**这一步是 0.1 的关键路径，需要拍板。**
-- 验收：同一 seed 在两端生成的 `primary/onPrimary/surface` 等 token 完全一致；切换主题即时生效且不重启；OLED 档的 `surface` 必须是 `#000000`。
+### 0-A. 双端 Monet 动态取色 —— **已后延**
+- 决策（2026-12-13）：依赖「Windows UI 换 Kotlin」，该前提已后延，因此本条一并后延。
+- 保留的设计：不做图片取色，只保留三件事 —— 内置若干套 MD3 配色（每套 light / dark / OLED）、跟随系统（Android 12+ dynamic color；Windows 读系统强调色）、HEX 自定义 seed。
+- 降级选项（待定）：若 Windows 一直不换 Kotlin，可让两端读**同一份 `palette.json`**，各自用本语言渲染 —— 视觉一致，实现不同。要不要走这条，等后延期间再定。
 
-### 0-B. `.map` 可选输出路径（默认系统 Downloads）
-- 目标：导出/写回时可以指定目录，默认 `Download`。
-- Android：SAF `ACTION_OPEN_DOCUMENT_TREE` 选目录并持久化 URI 权限；默认 `Environment.DIRECTORY_DOWNLOADS`。
-- Windows：文件夹选择对话框；默认 `%USERPROFILE%\Downloads`。
-- 文件名规则待定：`<世界名>-<角色名>.map` 还是保持 GUID？GUID 是游戏认的名字，手动放到别处时必须保留 GUID 才能被读。
-- 验收：选一个自定义目录 → 导出成功 → 目录里出现可被游戏读取的 `.map`（GUID 命名）；重启 App 后仍记得上次选的目录。
+### 0-B. 换端完成后：应用内「写回完成」弹窗 + 系统分享
+- 决策（2026-12-13）：**不做**「额外复制一份改名文件」，也不做 Android 的可选输出目录。
+- 交互：`.map` 写回成功后弹窗，内容三行 ——
+  1. 一句话说明（「已写回 示例世界 × 鸡」）；
+  2. 输出路径明文，如 `手机内部存储/Download/TerrariaSaves/Players/…`（Windows 则是 `%USERPROFILE%\Documents\My Games\Terraria\…`）；
+  3. 「分享」按钮 → Android 走 `Intent.ACTION_SEND`（`application/octet-stream`）拉起系统分享抽屉，可发 QQ / TG / 微信，也可用其他 App 打开；Windows 走「在资源管理器中显示」。
+- 前提：换端（Windows → Kotlin）完成后一起做。
+- 因为有了分享，Android 的「可选输出目录」**降级为非必须**，不做也可以。
+- 验收：写回 → 弹窗出现路径 → 点分享 → 系统抽屉里能选到 QQ/Telegram 并成功发送 `.map`。
 
 ## P0 · 已知缺陷
 
@@ -30,10 +30,9 @@
 - 根因未查：需要先确认它在 `.wld` 里是 tile、还是 tile + frame 组合，以及游戏侧 `MapHelper` 对它是否走特殊分支。
 - 成本：先花 30 分钟反查 `MapHelper.cs` 的 tile 映射表，再决定改 L1 还是改调色板。
 
-### 2. Android 与 Windows 版本号已分叉
-- 现状：Android `0.1.1`（versionCode 51），Windows `0.1.1-Patch.1`（FileVersion 0.1.1.1）。
-- 问题：同一个下载页要解释两套版本号，用户会以为 Windows 更新更快。
-- 待定：下一次发版时 Android 是否跟着叫 `0.1.1-Patch.1`，或统一改成 `0.1.2`。**这条要人拍板。**
+### 2. 版本号命名已定：后续用 `0.1.N`
+- 决策（2026-12-13）：`0.1.1-Patch.1` 是**紧急修订版**，命名保持不动；今后不再用 `-Patch.N`，一律 `0.1.2`、`0.1.3` … `0.1.N`。
+- 遗留：Android 当前是 `0.1.1`（versionCode 51），Windows 是 `0.1.1-Patch.1`；下次发版两边都进 `0.1.2` 即自然对齐。
 
 ---
 
@@ -52,10 +51,10 @@
 - 要改：`scripts/pack-engine.ps1` 增加「从零复现」路径（下载对应 embeddable CPython + 装依赖），或在文档里写死依赖清单。
 - 成本：半天。
 
-### 5. numpy 站点包 57.7 MB，只用到几个函数
-- 现状：为了 `np.frombuffer` / `np.where` / `np.count_nonzero` 之类，打进整包 numpy 1.26.4（含 OpenBLAS）。
-- 问题：占单文件 exe 的 1/3，首启解压慢。
-- 可选：改成纯 Python + `array`，预计 L1 慢 2–4 倍（11.5 M 格）；或保留 numpy 但裁掉 `numpy.libs`（需验证不触发 BLAS 符号）。
+### 5. numpy 站点包 57.7 MB —— **已决定裁，记为技术债**
+- 决策（2026-12-13）：接受「裁 numpy → L1 慢 2–4 倍」换 40 MB 体积，标记为 `>=0.1.1 且 <0.2.0` 区间内的技术债。
+- 现状：为 `np.frombuffer` / `np.where` / `np.count_nonzero` 几个调用，打进整包 numpy 1.26.4（含 OpenBLAS）。
+- 待做：改成纯 Python + `array`，或保留 numpy 但裁掉 `numpy.libs`（需验证不触发 BLAS 符号）。
 - 成本：1 天（含三端一致性回归）。
 
 ### 6. 单文件首次启动解压 79 MB，约 30 秒无提示
@@ -90,9 +89,8 @@
 
 ## P3 · 整理类
 
-### 11. 发布物料分两处
-- 视频、封面、更新图的工程在 `F:\DSH_Workspace\TerraXaleid\2-视频制作\`，代码在 `G:\terramap`。发布时要在两个盘之间来回拷。
-- 待定：是否把 `2-视频制作\01-预览` 的成品软链/复制进仓库 `docs/assets/release/`。
+### 11. 发布物料分两处 —— **已决定不并入**
+- 决策（2026-12-13）：视频、封面、更新图继续留在 `F:\DSH_Workspace\TerraXaleid\2-视频制作\`，不并入代码仓库。发布时手工取用。
 
 ### 12. `dist/` 里堆了历史产物
 - 现状：`0.1.0` / `0.1.1` / `0.1.1-Patch.1` / 一个废弃的 `0.1.2` 目录都在。
@@ -104,9 +102,16 @@
 
 ---
 
-## 需要人拍板的
+## 已拍板（2026-12-13）
 
-1. **Windows 端 WPF → Compose Desktop（Kotlin）是否在 0.1 内做** —— Monet 双端统一实现的前提（0-A）。
-2. Android 是否跟随 Windows 的 `-Patch.N` 命名（P0-2）。
-3. 是否接受「裁 numpy → L1 慢 2–4 倍」换 40 MB 体积（P1-5）。
-4. 是否把视频工程并进仓库（P3-11）。
+| # | 决定 |
+| --- | --- |
+| 1 | Windows WPF → Kotlin：**后延**，不在 0.1 内；Monet 双端实现随之顺延 |
+| 2 | 版本命名：`0.1.1-Patch.1` 视为紧急修订，今后一律 `0.1.N` |
+| 3 | 裁 numpy 换体积：**接受**，记为 `>=0.1.1 <0.2.0` 的技术债 |
+| 4 | 视频工程：**不并入**仓库 |
+
+## 仍未定
+
+1. 若不换 Kotlin，Monet 是否走「两端读同一份 `palette.json`、各自渲染」的降级路径。
+2. `0.1.2` 的具体范围：只修奇异植物，还是把弹窗+分享一起做。
