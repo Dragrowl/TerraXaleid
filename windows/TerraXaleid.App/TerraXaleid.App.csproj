@@ -38,4 +38,19 @@
     <Resource Include="Assets\app.ico" />
   </ItemGroup>
 
+
+  <!-- Keep the shipped engine in step with the single source of truth at the repo root.
+       Without this, editing the engine scripts leaves the app on a stale copy. -->
+  <Target Name="SyncEngineScripts" BeforeTargets="BeforeBuild"
+          Condition="Exists('$(MSBuildProjectDirectory)\..\..\mapfmt.py')">
+    <ItemGroup>
+      <_EngineScripts Include="$(MSBuildProjectDirectory)\..\..\mapfmt.py" />
+      <_EngineScripts Include="$(MSBuildProjectDirectory)\..\..\worldfmt.py" />
+      <_EngineScripts Include="$(MSBuildProjectDirectory)\..\..\engine_cli.py" />
+      <_EngineScripts Include="$(MSBuildProjectDirectory)\..\..\selftest.py" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_EngineScripts)"
+          DestinationFolder="$(MSBuildProjectDirectory)\engine"
+          SkipUnchangedFiles="true" />
+  </Target>
 </Project>
