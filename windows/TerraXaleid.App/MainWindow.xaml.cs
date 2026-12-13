@@ -598,7 +598,7 @@ public partial class MainWindow : Window
             {
                 string character = Path.GetFileNameWithoutExtension(plr);
                 string map = Path.Combine(_folder.PlayersDir, character, world.MapGuid + ".map");
-                bool exists = File.Exists(map);
+                bool exists = File.Exists(map) && new FileInfo(map).Length > 0;
                 string state = exists
                     ? string.Format(Str("Chars.WithMap"), new FileInfo(map).Length / 1024.0)
                     : Str("Chars.NoMap");
@@ -626,6 +626,20 @@ public partial class MainWindow : Window
         CharacterSelection.Text = _picked.Count == 0
             ? string.Empty
             : string.Format(Str("Chars.Selected"), _picked.Count);
+        if (PickButton is not null) PickButton.IsEnabled = _picked.Count > 0;
+
+        bool canExport = false;
+        if (ExportButton is not null && _folder is not null && _world is not null)
+        {
+            string name = _world.MapGuid + ".map";
+            foreach (string character in _picked)
+            {
+                string path = Path.Combine(_folder.PlayersDir, character, name);
+                if (File.Exists(path) && new FileInfo(path).Length > 0) { canExport = true; break; }
+            }
+        }
+        if (ExportButton is not null)
+            ExportButton.Visibility = canExport ? Visibility.Visible : Visibility.Collapsed;
     }
 
     // ── backups ───────────────────────────────────────────────────────────────
@@ -758,56 +772,55 @@ public partial class MainWindow : Window
     /// </summary>
     private void OnExportClick(object sender, RoutedEventArgs e)
     {
-        if (_lastTargets.Count == 0)
+        var targets = new List<string>();
+        if (_folder is not null && _world is not null)
         {
-            return;
+            string wanted = _world.MapGuid + ".map";
+            foreach (string character in _picked)
+            {
+                string path = Path.Combine(_folder.PlayersDir, character, wanted);
+                if (File.Exists(path) && new FileInfo(path).Length > 0) targets.Add(path);
+            }
         }
+        if (targets.Count == 0) targets.AddRange(_lastTargets);
+        if (targets.Count == 0) return;
 
         try
         {
-            if (_lastTargets.Count == 1)
+            if (targets.Count == 1)
             {
                 var dialog = new Microsoft.Win32.SaveFileDialog
                 {
-                    FileName = Path.GetFileName(_lastTargets[0]),
+                    FileName = Path.GetFileName(targets[0]),
                     DefaultExt = ".map",
                     Filter = "Terraria map (*.map)|*.map|All files (*.*)|*.*",
                     Title = Str("Chars.Export"),
                 };
 
-                if (dialog.ShowDialog(this) != true)
-                {
-                    return;
-                }
+                if (dialog.ShowDialog(this) != true) return;
 
-                File.Copy(_lastTargets[0], dialog.FileName, true);
+                File.Copy(targets[0], dialog.FileName, true);
                 StatusText.Text = string.Format(
                     Str("Chars.Exported"), 1, Path.GetDirectoryName(dialog.FileName) ?? string.Empty);
                 return;
             }
 
             var folder = new Microsoft.Win32.OpenFolderDialog { Title = Str("Chars.Export") };
-            if (folder.ShowDialog(this) != true)
+            if (folder.ShowDialog(this) != true) return;
+
+            int copied = 0;
+            foreach (string source in targets)
             {
-                return;
+                string dest = Path.Combine(folder.FolderName, Path.GetFileName(source));
+                File.Copy(source, dest, true);
+                copied++;
             }
 
-            int written = 0;
-            foreach (string target in _lastTargets)
-            {
-                string owner = Path.GetFileName(Path.GetDirectoryName(target) ?? string.Empty);
-                string name = string.IsNullOrEmpty(owner)
-                    ? Path.GetFileName(target)
-                    : owner + "-" + Path.GetFileName(target);
-                File.Copy(target, Path.Combine(folder.FolderName, name), true);
-                written++;
-            }
-
-            StatusText.Text = string.Format(Str("Chars.Exported"), written, folder.FolderName);
+            StatusText.Text = string.Format(Str("Chars.Exported"), copied, folder.FolderName);
         }
         catch (Exception ex)
         {
-            StatusText.Text = string.Format(Str("Chars.ExportFailed"), ex.Message);
+            MessageBox.Show(this, ex.Message, "TerraXaleid", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
@@ -1374,7 +1387,6 @@ public partial class MainWindow : Window
         row.Selected = !row.Selected;
         if (row.Selected) _picked.Add(row.Name);
         else _picked.Remove(row.Name);
-        PickButton.IsEnabled = _picked.Count > 0;
         UpdateCharacterSelection();
     }
 
@@ -1427,6 +1439,7 @@ public partial class MainWindow : Window
         _picked.Clear();
         ShowCharacters(current);
         UndoButton.Visibility = _lastTargets.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        ExportButton.Visibility = _lastTargets.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         StatusText.Text = failed == 0
             ? string.Format(Str("Chars.Written"), written)
             : string.Format(Str("Chars.WrittenFailed"), written, failed) + (firstError is null ? string.Empty : " · " + firstError);
