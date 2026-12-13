@@ -6,6 +6,23 @@
 
 ---
 
+## P1 · 0.1 范围内必须做（原先漏记）
+
+### 0-A. 双端 Monet 动态取色
+- 目标：参考 FlClash 的主题面板，但**不做图像取色**。只保留三件事：
+  1. **内置若干套 MD3 配色**（默认紫、蓝、绿、青、黄、橙、红、中性灰，每套 light / dark / OLED 三档）；
+  2. **跟随系统**：Android 12+ 用 `dynamicLightColorScheme` / `dynamicDarkColorScheme`；Windows 读系统强调色（`HKCU\Software\Microsoft\Windows\DWM\AccentColor`，或 WinRT `UISettings.GetColorValue(UIColorType.Accent)`）；
+  3. **HEX 自定义**：一个输入框 + 校验，从 seed color 生成 tonal palette（HCT，JVM 可用 material-color-utilities）。
+- **前置依赖**：Windows 端 UI 仍是 WPF（C#），要「双端同一套 Kotlin 实现」就得先把 WPF 换到 Compose Desktop。**这一步是 0.1 的关键路径，需要拍板。**
+- 验收：同一 seed 在两端生成的 `primary/onPrimary/surface` 等 token 完全一致；切换主题即时生效且不重启；OLED 档的 `surface` 必须是 `#000000`。
+
+### 0-B. `.map` 可选输出路径（默认系统 Downloads）
+- 目标：导出/写回时可以指定目录，默认 `Download`。
+- Android：SAF `ACTION_OPEN_DOCUMENT_TREE` 选目录并持久化 URI 权限；默认 `Environment.DIRECTORY_DOWNLOADS`。
+- Windows：文件夹选择对话框；默认 `%USERPROFILE%\Downloads`。
+- 文件名规则待定：`<世界名>-<角色名>.map` 还是保持 GUID？GUID 是游戏认的名字，手动放到别处时必须保留 GUID 才能被读。
+- 验收：选一个自定义目录 → 导出成功 → 目录里出现可被游戏读取的 `.map`（GUID 命名）；重启 App 后仍记得上次选的目录。
+
 ## P0 · 已知缺陷
 
 ### 1. 奇异植物（Strange Plant）地图显示错误
@@ -89,6 +106,7 @@
 
 ## 需要人拍板的
 
-1. Android 是否跟随 Windows 的 `-Patch.N` 命名（P0-2）。
-2. 是否接受「裁 numpy → L1 慢 2–4 倍」换 40 MB 体积（P1-5）。
-3. 是否把视频工程并进仓库（P3-11）。
+1. **Windows 端 WPF → Compose Desktop（Kotlin）是否在 0.1 内做** —— Monet 双端统一实现的前提（0-A）。
+2. Android 是否跟随 Windows 的 `-Patch.N` 命名（P0-2）。
+3. 是否接受「裁 numpy → L1 慢 2–4 倍」换 40 MB 体积（P1-5）。
+4. 是否把视频工程并进仓库（P3-11）。
