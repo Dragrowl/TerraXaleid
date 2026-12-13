@@ -83,3 +83,6 @@ obj/
 .local-fonts/
 # theme thumbnails are runtime resources, not build output
 !windows/TerraXaleid.App/Assets/*.png
+
+# 随包 CPython（构建时由 scripts/build-windows.ps1 下载，不入库）
+windows/TerraXaleid.App/engine/python/

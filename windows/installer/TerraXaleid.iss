@@ -14,7 +14,7 @@
 #define AppVersion "0.1.1"
 #define AppPublisher "Dragr0wl"
 #define AppUrl "https://github.com/Dragrowl/TerraXaleid"
-#define SourceDir "..\..\dist\windows\TerraXaleid-0.1.0"
+#define SourceDir "..\..\dist\windows\TerraXaleid-0.1.1"
 #define OutputDir "..\..\dist"
 
 [Setup]

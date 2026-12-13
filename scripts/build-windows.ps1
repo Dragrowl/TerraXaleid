@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
+﻿# SPDX-License-Identifier: GPL-3.0-or-later
 <#
 .SYNOPSIS
     Builds the two Windows release artifacts: the per-user installer and the
@@ -30,6 +30,19 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Push-Location $root
 try {
+    # 0) 内置 CPython（发布物要带，仓库不存）
+    $pyUrl = 'https://www.python.org/ftp/python/3.12.7/python-3.12.7-embed-amd64.zip'
+    $pyDir = 'windows\TerraXaleid.App\engine\python'
+    if (-not (Test-Path (Join-Path $pyDir 'python.exe'))) {
+        $zip = Join-Path $env:TEMP 'terraxaleid-py-embed.zip'
+        if (-not (Test-Path $zip)) {
+            Write-Host 'fetching embedded python ...'
+            Invoke-WebRequest -Uri $pyUrl -OutFile $zip
+        }
+        Expand-Archive -Path $zip -DestinationPath $pyDir -Force
+        Write-Host 'embedded python ready'
+    }
+
     $proj = 'windows\TerraXaleid.App\TerraXaleid.App.csproj'
     if (-not $Version) {
         $m = Select-String -Path $proj -Pattern '<Version>([^<]+)</Version>'

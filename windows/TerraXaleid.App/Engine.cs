@@ -81,6 +81,14 @@ internal static class Engine
 
     private static IEnumerable<string> PythonCandidates()
     {
+        // Bundled first: the installer/single-file ships an embeddable CPython under engine\python,
+        // so a machine without any Python install still lights maps.
+        string bundled = Path.Combine(AppContext.BaseDirectory, "engine", "python", "python.exe");
+        if (File.Exists(bundled))
+        {
+            yield return bundled;
+        }
+
         foreach (string dir in (Environment.GetEnvironmentVariable("PATH") ?? string.Empty)
                  .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
         {
