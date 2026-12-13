@@ -11,7 +11,7 @@
 - `dist/` 文件名只带 `versionName`（`TerraXaleid-0.1.0-dev.N.apk`），不带 `-release`、`-shizuku` 之类定语；
   构建类型与改动内容进提交信息、git tag 和本文件。
 
-## [0.1.2] - 2026-12-13
+## [0.1.1-Patch.1] - 2026-12-13
 
 ### 修复
 
@@ -21,8 +21,13 @@
 
 ### 变更
 
-- Windows `0.1.2`（FileVersion `0.1.2.0`）／Android `0.1.2`（versionCode 52）。
+- Windows `0.1.1-Patch.1`（FileVersion `0.1.1.1`）。
+- **Android 不动**：代码没改，沿用 `0.1.1`（versionCode 51），`TerraXaleid-0.1.1.apk` 原样放进本版发布。
 - 单文件 exe 体积 170 MB（内含 26.5 MB 的引擎包），安装包 89 MB。
+
+### 已知问题
+
+- **奇异植物（Strange Plant）在地图上的显示不对**：已记录，本轮不修。
 
 ## [0.1.1] - 2026-12-13
 
