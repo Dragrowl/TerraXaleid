@@ -144,4 +144,9 @@ Since Android 11 a normal app cannot list another app\'s Android/data folder - n
     <string name="worlds_search_none">No matching worlds</string>
     <string name="shizuku_open">Open Shizuku</string>
     <string name="shizuku_missing">Shizuku is not installed</string>
+    <string name="done_share">Share</string>
+    <string name="done_export">Export for Windows</string>
+    <string name="done_exported">Saved to %1$s</string>
+    <string name="done_share_failed">Couldn\'t share: %1$s</string>
+    <string name="done_share_no_target">No app on this device can receive the file</string>
 </resources>

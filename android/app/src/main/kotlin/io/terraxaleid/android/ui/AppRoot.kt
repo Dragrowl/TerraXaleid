@@ -5,11 +5,15 @@
 package io.terraxaleid.android.ui
 
 import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.os.Environment
 import android.os.Process
 import android.widget.Toast
 import android.util.Log
 import android.content.pm.PackageManager
 import androidx.activity.compose.BackHandler
+import androidx.core.content.FileProvider
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.SizeTransform
@@ -563,6 +567,30 @@ private fun MainFlow(
                     outcome = null
                     reloadKey++
                 }
+            },
+            onShare = {
+                try {
+                    shareMaps(context, result.targets)
+                } catch (e: Exception) {
+                    Toast.makeText(
+                        context,
+                        context.getString(R.string.done_share_failed, e.message ?: ""),
+                        Toast.LENGTH_LONG,
+                    ).show()
+                }
+            },
+            onExport = {
+                val path = try {
+                    exportMapsForWindows(context, result.targets)
+                } catch (e: Exception) {
+                    null
+                }
+                Toast.makeText(
+                    context,
+                    if (path != null) context.getString(R.string.done_exported, path)
+                    else context.getString(R.string.done_share_failed, "storage"),
+                    Toast.LENGTH_LONG,
+                ).show()
             },
             onClose = {
                 outcome = null
@@ -1146,7 +1174,13 @@ private fun ProgressDialog(title: String, subtitle: String) {
 }
 
 @Composable
-private fun ResultDialog(outcome: RevealOutcome, onUndo: () -> Unit, onClose: () -> Unit) {
+private fun ResultDialog(
+    outcome: RevealOutcome,
+    onUndo: () -> Unit,
+    onShare: () -> Unit,
+    onExport: () -> Unit,
+    onClose: () -> Unit,
+) {
     androidx.compose.ui.window.Dialog(onDismissRequest = onClose) {
         Card {
             Column(Modifier.padding(20.dp)) {
@@ -1181,6 +1215,17 @@ private fun ResultDialog(outcome: RevealOutcome, onUndo: () -> Unit, onClose: ()
                     }
                 }
                 Spacer(Modifier.height(12.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    TextButton(onClick = onShare, enabled = outcome.targets.isNotEmpty()) {
+                        Text(stringResource(R.string.done_share))
+                    }
+                    TextButton(onClick = onExport, enabled = outcome.targets.isNotEmpty()) {
+                        Text(stringResource(R.string.done_export))
+                    }
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TextButton(onClick = onUndo, enabled = outcome.targets.isNotEmpty()) {
                         Text(stringResource(R.string.done_undo))
@@ -1279,4 +1324,37 @@ private fun SearchBanner(query: String, onQueryChange: (String) -> Unit, hint: S
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 4.dp),
     )
+}
+
+/** Copies the freshly written maps somewhere another machine can pick them up. */
+private fun exportMapsForWindows(context: Context, files: List<java.io.File>): String {
+    val dir = java.io.File(
+        Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
+        "TerraXaleid",
+    )
+    if (!dir.exists()) dir.mkdirs()
+    files.forEach { it.copyTo(java.io.File(dir, it.name), overwrite = true) }
+    return dir.absolutePath
+}
+
+/** Hands the maps to the system share sheet through a content:// Uri. */
+private fun shareMaps(context: Context, files: List<java.io.File>) {
+    val cache = java.io.File(context.cacheDir, "exports").apply { mkdirs() }
+    val authority = context.packageName + ".fileprovider"
+    val uris = files.map { src ->
+        val dst = java.io.File(cache, src.name)
+        src.copyTo(dst, overwrite = true)
+        FileProvider.getUriForFile(context, authority, dst)
+    }
+    val send = Intent(Intent.ACTION_SEND_MULTIPLE).apply {
+        type = "application/octet-stream"
+        putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(uris))
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    if (send.resolveActivity(context.packageManager) == null) {
+        throw IllegalStateException(context.getString(R.string.done_share_no_target))
+    }
+    val chooser = Intent.createChooser(send, context.getString(R.string.done_share))
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    context.startActivity(chooser)
 }

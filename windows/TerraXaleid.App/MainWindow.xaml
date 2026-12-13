@@ -295,6 +295,9 @@
                         <TextBlock x:Name="CharacterSelection" VerticalAlignment="Center" FontSize="{DynamicResource App.Font.Body}"
                                    Foreground="{DynamicResource App.TextSoft}" />
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button x:Name="ExportButton" Content="{DynamicResource Chars.Export}" Margin="0,0,8,0"
+                                    Style="{StaticResource PillButtonOutline}" Click="OnExportClick"
+                                    Visibility="Collapsed" />
                             <Button x:Name="UndoButton" Content="{DynamicResource Chars.Undo}" Margin="0,0,8,0"
                                     Style="{StaticResource PillButtonOutline}" Click="OnUndoClick"
                                     Visibility="Collapsed" />

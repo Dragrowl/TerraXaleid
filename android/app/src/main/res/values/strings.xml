@@ -137,4 +137,9 @@
     <string name="worlds_search_none">没有匹配的世界</string>
     <string name="shizuku_open">打开 Shizuku</string>
     <string name="shizuku_missing">没有找到 Shizuku，请确认已安装</string>
+    <string name="done_share">分享</string>
+    <string name="done_export">导出为 Windows 格式</string>
+    <string name="done_exported">已导出到 %1$s</string>
+    <string name="done_share_failed">无法分享：%1$s</string>
+    <string name="done_share_no_target">这台设备上没有可分享的应用</string>
 </resources>

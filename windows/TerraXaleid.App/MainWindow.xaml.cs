@@ -565,7 +565,9 @@ public partial class MainWindow : Window
         finally
         {
             foreach (WorldRow row in SelectedRows()) row.Selected = false;
-            UndoButton.Visibility = _lastTargets.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            Visibility actions = _lastTargets.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            UndoButton.Visibility = actions;
+            ExportButton.Visibility = actions;
             ApplyFilter();
             // ApplyFilter rewrites the status line, so show the batch result last
             if (summary is not null) StatusText.Text = summary;
@@ -750,6 +752,58 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>
+    /// Copies the maps written by the last run into Downloads/TerraXaleid so they can be pushed to a
+    /// phone. Names are prefixed with the owning character folder, otherwise two characters that share
+    /// one world would overwrite each other.
+    /// </summary>
+    private void OnExportClick(object sender, RoutedEventArgs e)
+    {
+        if (_lastTargets.Count == 0)
+        {
+            return;
+        }
+
+        string root = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads", "TerraXaleid");
+        string first;
+
+        try
+        {
+            Directory.CreateDirectory(root);
+            first = string.Empty;
+            foreach (string target in _lastTargets)
+            {
+                string owner = Path.GetFileName(Path.GetDirectoryName(target) ?? string.Empty);
+                string name = string.IsNullOrEmpty(owner)
+                    ? Path.GetFileName(target)
+                    : owner + "-" + Path.GetFileName(target);
+                string destination = Path.Combine(root, name);
+                File.Copy(target, destination, true);
+                if (first.Length == 0) first = destination;
+            }
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = string.Format(Str("Chars.ExportFailed"), ex.Message);
+            return;
+        }
+
+        StatusText.Text = string.Format(Str("Chars.Exported"), _lastTargets.Count, root);
+
+        try
+        {
+            Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{first}\"")
+            {
+                UseShellExecute = true,
+            });
+        }
+        catch
+        {
+            // Opening the folder is a convenience; the copy already succeeded.
+        }
+    }
+
     private void OnUndoClick(object sender, RoutedEventArgs e)
     {
         if (_lastTargets.Count == 0)
@@ -775,6 +829,7 @@ public partial class MainWindow : Window
         {
             _lastTargets.Clear();
             UndoButton.Visibility = Visibility.Collapsed;
+            ExportButton.Visibility = Visibility.Collapsed;
         }
 
         StatusText.Text = string.Format(Str("Chars.Undone"), restored);

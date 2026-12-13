@@ -83,4 +83,7 @@
     <sys:String x:Key="Settings.Update.Checking">確認中…</sys:String>
     <sys:String x:Key="Settings.Update.NoRelease">GitHub に公開されたリリースはまだありません。</sys:String>
     <sys:String x:Key="Worlds.Refreshed">更新しました · {0}</sys:String>
+    <sys:String x:Key="Chars.Export">Android 形式で書き出す</sys:String>
+    <sys:String x:Key="Chars.Exported">{0} 件のマップを {1} に書き出しました</sys:String>
+    <sys:String x:Key="Chars.ExportFailed">書き出しに失敗しました：{0}</sys:String>
 </ResourceDictionary>

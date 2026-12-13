@@ -83,4 +83,7 @@
     <sys:String x:Key="Settings.Update.Checking">Checking…</sys:String>
     <sys:String x:Key="Settings.Update.NoRelease">No published release on GitHub yet.</sys:String>
     <sys:String x:Key="Worlds.Refreshed">Refreshed · {0}</sys:String>
+    <sys:String x:Key="Chars.Export">Export for Android</sys:String>
+    <sys:String x:Key="Chars.Exported">Exported {0} map(s) to {1}</sys:String>
+    <sys:String x:Key="Chars.ExportFailed">Export failed: {0}</sys:String>
 </ResourceDictionary>

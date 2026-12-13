@@ -3,6 +3,15 @@
 本项目遵循 [SemVer](https://semver.org/lang/zh-CN/)；0.x 阶段不承诺接口稳定。
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## 未发布
+
+### 新增
+
+- 点亮完成的弹窗多了两个按钮：**分享**（系统分享面板，`.map` 以 `content://` 交出）与
+  **导出为 Windows 格式**（复制到 `Download/TerraXaleid/`，Toast 报出完整路径）。
+- Windows 端对应位置加了 **导出为 Android 格式**：把本次写出的 `.map` 复制到
+  `Downloads\TerraXaleid\`，文件名前加角色目录名避免同名覆盖，并打开资源管理器定位。
+
 ## 版本号约定
 
 - `0.1.0-dev.N` 是唯一开发线：N 每轮递增，`versionCode` 同步 +1，不开 `0.1.1-dev.*` 之类的平行序列。

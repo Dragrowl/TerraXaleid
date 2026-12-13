@@ -144,4 +144,9 @@ Android 11 以降、一般アプリは他のアプリの Android/data を一覧�
     <string name="worlds_search_none">一致するワールドがありません</string>
     <string name="shizuku_open">Shizuku を開く</string>
     <string name="shizuku_missing">Shizuku が見つかりません</string>
+    <string name="done_share">共有</string>
+    <string name="done_export">Windows 形式で書き出す</string>
+    <string name="done_exported">%1$s に書き出しました</string>
+    <string name="done_share_failed">共有できません：%1$s</string>
+    <string name="done_share_no_target">この端末には共有先のアプリがありません</string>
 </resources>
