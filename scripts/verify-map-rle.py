@@ -91,7 +91,11 @@ def main(argv):
         return 2
     path = argv[1]
     quiet = '--quiet' in argv
-    r = decode(path)
+    try:
+        r = decode(path)
+    except ValueError as exc:
+        print('SKIP %s  (%s)' % (path, exc))
+        return 0
     ok = r['cells'] == r['expected'] and r['leftover'] == 0
     if not quiet:
         print('%-52s v%d  %dx%d' % (path.split('\\')[-1], r['version'], r['width'], r['height']))

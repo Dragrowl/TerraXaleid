@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     Runs every L1 self test: Python, Kotlin. (C# is frozen and no longer verified.)
 
@@ -74,6 +74,22 @@ Invoke-Step 'kotlin selftest' {
     & powershell -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'verify-kotlin.ps1') @sample
 }
 
+# -- .map RLE structure check (reader semantics from decompiled MapHelper) --
+Invoke-Step 'map rle' {
+    $probe = Join-Path $env:USERPROFILE 'Documents/My Games/Terraria/Players/classic'
+    $map = $null
+    if (Test-Path $probe) {
+        $map = Get-ChildItem $probe -Filter '*.map' -ErrorAction SilentlyContinue |
+            Sort-Object LastWriteTime -Descending | Select-Object -First 1
+    }
+    if (-not $map) {
+        Write-Host '  (skipped: no sample .map)'
+        exit 0
+    }
+    & python (Join-Path $PSScriptRoot 'verify-map-rle.py') $map.FullName --quiet
+    exit $LASTEXITCODE
+}
+
 Write-Host ''
 Write-Host '=== summary ===' -ForegroundColor Cyan
 $results | Format-Table -AutoSize | Out-String | Write-Host
@@ -86,3 +102,4 @@ if ($failed.Count -gt 0) {
 
 Write-Host 'RESULT: PASS' -ForegroundColor Green
 exit 0
+
