@@ -66,7 +66,7 @@
     <sys:String x:Key="Worlds.Menu.Folder">在檔案總管中顯示</sys:String>
     <sys:String x:Key="Worlds.Match">符合 {0} / {1} 個世界</sys:String>
     <sys:String x:Key="Chars.Template">範本：角色「{0}」的地圖</sys:String>
-    <sys:String x:Key="Chars.NoTemplate">目前沒有可用範本，將使用內建圖塊表。</sys:String>
+    <sys:String x:Key="Chars.NoTemplate">還沒有地圖底圖：先用遊戲打開這個世界一次，再來點亮。</sys:String>
     <sys:String x:Key="Settings.Font">字型</sys:String>
     <sys:String x:Key="Settings.Font.Hint">選擇介面使用的字型，只列出本機已安裝的字型。</sys:String>
     <sys:String x:Key="Settings.Font.Default">字型預設</sys:String>

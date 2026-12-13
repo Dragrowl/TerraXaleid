@@ -66,7 +66,7 @@
     <sys:String x:Key="Worlds.Menu.Folder">エクスプローラーで表示</sys:String>
     <sys:String x:Key="Worlds.Match">{0} / {1} ワールドが一致</sys:String>
     <sys:String x:Key="Chars.Template">テンプレート: キャラクター「{0}」のマップ</sys:String>
-    <sys:String x:Key="Chars.NoTemplate">利用できるテンプレートが無いため、内蔵のタイル表を使います。</sys:String>
+    <sys:String x:Key="Chars.NoTemplate">マップの下地がまだありません。一度ゲームでこの世界を開いてから点灯してください。</sys:String>
     <sys:String x:Key="Settings.Font">フォント</sys:String>
     <sys:String x:Key="Settings.Font.Hint">画面で使うフォントを選びます。インストール済みのフォントのみ表示します。</sys:String>
     <sys:String x:Key="Settings.Font.Default">フォント既定</sys:String>

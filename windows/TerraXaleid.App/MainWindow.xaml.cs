@@ -605,7 +605,9 @@ public partial class MainWindow : Window
             {
                 string character = Path.GetFileNameWithoutExtension(plr);
                 string map = Path.Combine(_folder.PlayersDir, character, world.MapGuid + ".map");
-                bool exists = File.Exists(map) && new FileInfo(map).Length > 0;
+                // 小到不可能是真地图（几十字节）与空文件一样处理，否则会被当成模板，
+                // 而引擎解析失败后又会报“没有模板”，两边说法打架。
+                bool exists = File.Exists(map) && new FileInfo(map).Length >= 1024;
                 string state = exists
                     ? string.Format(Str("Chars.WithMap"), new FileInfo(map).Length / 1024.0)
                     : Str("Chars.NoMap");

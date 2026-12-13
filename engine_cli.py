@@ -121,7 +121,7 @@ def cmd_reveal(args: argparse.Namespace) -> int:
     templates = [p for chunk in (args.template or []) for p in chunk.split(",") if p]
     header, source = _pick_template(templates, world.width, world.height)
     if header is None:
-        return _fail("no template map of the right size; open the world in game once first")
+        return _fail("这个角色还没有地图底图：先用游戏打开这个世界一次（进世界再退出），再回来点亮。")
 
     try:
         types, lights, colors = mapfmt.build_arrays(header, world, light=args.light)

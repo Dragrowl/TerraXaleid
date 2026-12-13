@@ -66,7 +66,7 @@
     <sys:String x:Key="Worlds.Menu.Folder">在资源管理器中显示</sys:String>
     <sys:String x:Key="Worlds.Match">匹配 {0} / {1} 个世界</sys:String>
     <sys:String x:Key="Chars.Template">模板：角色「{0}」的地图</sys:String>
-    <sys:String x:Key="Chars.NoTemplate">暂无可用模板，将使用内置图块表。</sys:String>
+    <sys:String x:Key="Chars.NoTemplate">还没有地图底图：先用游戏打开这个世界一次，再来点亮。</sys:String>
     <sys:String x:Key="Settings.Font">字体</sys:String>
     <sys:String x:Key="Settings.Font.Hint">选择界面使用的字体，只列出本机已安装的字体。</sys:String>
     <sys:String x:Key="Settings.Font.Default">字体默认</sys:String>

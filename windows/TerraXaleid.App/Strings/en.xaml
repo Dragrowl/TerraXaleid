@@ -66,7 +66,7 @@
     <sys:String x:Key="Worlds.Menu.Folder">Show in Explorer</sys:String>
     <sys:String x:Key="Worlds.Match">{0} of {1} worlds match</sys:String>
     <sys:String x:Key="Chars.Template">Template: {0}'s map</sys:String>
-    <sys:String x:Key="Chars.NoTemplate">No template available; the built-in tile table will be used.</sys:String>
+    <sys:String x:Key="Chars.NoTemplate">No map base yet — open this world in game once first, then reveal.</sys:String>
     <sys:String x:Key="Settings.Font">Font</sys:String>
     <sys:String x:Key="Settings.Font.Hint">Pick the font used by the interface; only installed fonts are listed.</sys:String>
     <sys:String x:Key="Settings.Font.Default">Default font</sys:String>
