@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+﻿// SPDX-License-Identifier: GPL-3.0-or-later
 
 using System;
 using System.ComponentModel;
@@ -607,9 +607,9 @@ public partial class MainWindow : Window
                 string map = Path.Combine(_folder.PlayersDir, character, world.MapGuid + ".map");
                 // 小到不可能是真地图（几十字节）与空文件一样处理，否则会被当成模板，
                 // 而引擎解析失败后又会报“没有模板”，两边说法打架。
-                bool exists = File.Exists(map) && new FileInfo(map).Length >= 1024;
+                bool exists = File.Exists(map) && new FileInfo(map).Length >= 283;
                 string state = exists
-                    ? string.Format(Str("Chars.WithMap"), new FileInfo(map).Length / 1024.0)
+                    ? string.Format(Str("Chars.WithMap"), SizeLabel(new FileInfo(map).Length))
                     : Str("Chars.NoMap");
                 rows.Add(new CharacterRow(character, state, world.MapGuid + ".map", exists ? map : null));
             }
@@ -737,7 +737,7 @@ public partial class MainWindow : Window
         }
 
         // 小于 1 KB 的备份恢复出来基本是全黑地图——拦一道，但仍允许用户自己决定。
-        bool tiny = info.Length < 1024;
+        bool tiny = info.Length < 283;
         string head = tiny
             ? $"这份备份只有 {info.Length} 字节，恢复后地图基本是全黑的。\n\n{row.Title}\n{info.LastWriteTime:yyyy-MM-dd HH:mm}\n\n仍然要恢复吗？"
             : $"用这份备份覆盖当前地图？\n\n{row.Title}\n{info.Length / 1024.0:F0} KB · {info.LastWriteTime:yyyy-MM-dd HH:mm}\n\n当前地图会先被轮换成 .bak。";
@@ -1167,6 +1167,14 @@ public partial class MainWindow : Window
         LanguageLabel.Text = LanguageOptions.FirstOrDefault(o => o.Code == _language).Label ?? "简体中文";
     }
     private void SaveConfig() => DesktopConfig.Save(_theme, _darkVariant, _language, _fontFamily);
+
+        /// <summary>Human readable size: 347 B / 13 KB / 1.9 MB - small maps must not read as "0 KB".</summary>
+        private static string SizeLabel(long bytes)
+        {
+            if (bytes < 1024) return bytes + " B";
+            if (bytes < 1048576) return (bytes / 1024.0).ToString("F0") + " KB";
+            return (bytes / 1048576.0).ToString("F1") + " MB";
+        }
 
     private static string Str(string key)
         => Application.Current.TryFindResource(key) as string ?? key;

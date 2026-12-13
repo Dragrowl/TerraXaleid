@@ -1,4 +1,4 @@
-<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+﻿<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
@@ -45,7 +45,7 @@
     <sys:String x:Key="Worlds.PreHardMode">困难模式之前</sys:String>
     <sys:String x:Key="Chars.NoMap">暂无地图</sys:String>
     <sys:String x:Key="Backups.Latest">最新备份</sys:String>
-    <sys:String x:Key="Chars.WithMap">已有点亮的地图 · {0:F0} KB</sys:String>
+    <sys:String x:Key="Chars.WithMap">已有点亮的地图 · {0}</sys:String>
     <sys:String x:Key="Chars.Written">已点亮 {0} 个角色</sys:String>
     <sys:String x:Key="Chars.WrittenFailed">已点亮 {0} 个，失败 {1} 个</sys:String>
     <sys:String x:Key="Settings.Variant.Standard">标准深色</sys:String>
