@@ -37,10 +37,10 @@ def palette_math() -> bool:
         max_tile_id=4, max_wall_id=3,
         tile_counts=[10, 20, 30, 40], wall_counts=[7, 8, 9],
     )
-    good = check(hdr.tile_base == 1, f"tile base is 1 (got {hdr.tile_base})")
-    good &= check(hdr.tile_type(0) == 1 and hdr.tile_type(1) == 11,
-                  f"tile prefix 1-based ({hdr.tile_type(0)}, {hdr.tile_type(1)})")
-    good &= check(hdr.wall_base == 1 + 100, f"wall base ({hdr.wall_base})")
+    good = check(hdr.tile_base == 0, f"tile base is 0 (got {hdr.tile_base})")
+    good &= check(hdr.tile_type(0) == 0 and hdr.tile_type(1) == 10,
+                  f"tile prefix 0-based ({hdr.tile_type(0)}, {hdr.tile_type(1)})")
+    good &= check(hdr.wall_base == 100, f"wall base ({hdr.wall_base})")
     good &= check(hdr.liquid_base == hdr.wall_base + 24, f"liquid base ({hdr.liquid_base})")
     good &= check(hdr.sky_base == hdr.liquid_base + 4, f"sky base ({hdr.sky_base})")
     good &= check(hdr.dirt_base == hdr.sky_base + 256, f"dirt base ({hdr.dirt_base})")

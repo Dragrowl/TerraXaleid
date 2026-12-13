@@ -73,17 +73,17 @@ private fun paletteMath() {
         revision = 68,
     )
 
-    check(header.tileBase == 1, "tile base is 1 (got ${header.tileBase})")
-    check(header.tileType(0) == 1 && header.tileType(1) == 11, "tile prefix is 1-based")
-    check(header.wallBase == 101, "wall base (${header.wallBase})")
-    check(header.liquidBase == 125, "liquid base (${header.liquidBase})")
-    check(header.skyBase == 129, "sky base (${header.skyBase})")
-    check(header.dirtBase == 385, "dirt base (${header.dirtBase})")
-    check(header.rockBase == 641, "rock base (${header.rockBase})")
-    check(header.hellBase == 897, "hell base (${header.hellBase})")
-    check(header.skyType(0, 500.0) == 129, "sky index at y=0")
-    check(header.skyType(250, 500.0) == 129 + 127, "sky index at half of surface")
-    check(header.skyType(1000, 500.0) == 129 + 254, "sky index wraps through the byte cast at 2x surface")
+    check(header.tileBase == 0, "tile base is 0 (got ${header.tileBase})")
+    check(header.tileType(0) == 0 && header.tileType(1) == 10, "tile prefix is 0-based")
+    check(header.wallBase == 100, "wall base (${header.wallBase})")
+    check(header.liquidBase == 124, "liquid base (${header.liquidBase})")
+    check(header.skyBase == 128, "sky base (${header.skyBase})")
+    check(header.dirtBase == 384, "dirt base (${header.dirtBase})")
+    check(header.rockBase == 640, "rock base (${header.rockBase})")
+    check(header.hellBase == 896, "hell base (${header.hellBase})")
+    check(header.skyType(0, 500.0) == 128, "sky index at y=0")
+    check(header.skyType(250, 500.0) == 128 + 127, "sky index at half of surface")
+    check(header.skyType(1000, 500.0) == 128 + 254, "sky index wraps through the byte cast at 2x surface")
 }
 
 private fun chunkGridMath() {
@@ -171,7 +171,7 @@ private fun roundTripSynthetic() {
     val back = MapFile.read(image)
     check(back.header.width == SYNTHETIC_SIZE && back.header.height == SYNTHETIC_SIZE, "header round-trips size")
     check(back.header.worldName == "synthetic" && back.header.worldId == 7, "header round-trips name and worldID")
-    check(back.header.tileBase == 1 && back.header.wallBase == 9, "palette survives round-trip")
+    check(back.header.tileBase == 0 && back.header.wallBase == 8, "palette survives round-trip")
     // The shipping format stores tiles/walls/liquids by index, but background bands
     // only as "this row has a band" — the game re-derives sky/dirt/rock/hell from the row
     // itself, and there is no color channel. So: exact for real types, in-range for bands.

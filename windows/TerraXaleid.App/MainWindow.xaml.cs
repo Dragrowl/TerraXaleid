@@ -753,9 +753,8 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// Copies the maps written by the last run into Downloads/TerraXaleid so they can be pushed to a
-    /// phone. Names are prefixed with the owning character folder, otherwise two characters that share
-    /// one world would overwrite each other.
+    /// Hands the maps written by the last run to the user instead of dropping them in a fixed folder:
+    /// one file gets a Save As dialog, several get a folder picker.
     /// </summary>
     private void OnExportClick(object sender, RoutedEventArgs e)
     {
@@ -764,43 +763,51 @@ public partial class MainWindow : Window
             return;
         }
 
-        string root = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads", "TerraXaleid");
-        string first;
-
         try
         {
-            Directory.CreateDirectory(root);
-            first = string.Empty;
+            if (_lastTargets.Count == 1)
+            {
+                var dialog = new Microsoft.Win32.SaveFileDialog
+                {
+                    FileName = Path.GetFileName(_lastTargets[0]),
+                    DefaultExt = ".map",
+                    Filter = "Terraria map (*.map)|*.map|All files (*.*)|*.*",
+                    Title = Str("Chars.Export"),
+                };
+
+                if (dialog.ShowDialog(this) != true)
+                {
+                    return;
+                }
+
+                File.Copy(_lastTargets[0], dialog.FileName, true);
+                StatusText.Text = string.Format(
+                    Str("Chars.Exported"), 1, Path.GetDirectoryName(dialog.FileName) ?? string.Empty);
+                return;
+            }
+
+            var folder = new Microsoft.Win32.OpenFolderDialog { Title = Str("Chars.Export") };
+            if (folder.ShowDialog(this) != true)
+            {
+                return;
+            }
+
+            int written = 0;
             foreach (string target in _lastTargets)
             {
                 string owner = Path.GetFileName(Path.GetDirectoryName(target) ?? string.Empty);
                 string name = string.IsNullOrEmpty(owner)
                     ? Path.GetFileName(target)
                     : owner + "-" + Path.GetFileName(target);
-                string destination = Path.Combine(root, name);
-                File.Copy(target, destination, true);
-                if (first.Length == 0) first = destination;
+                File.Copy(target, Path.Combine(folder.FolderName, name), true);
+                written++;
             }
+
+            StatusText.Text = string.Format(Str("Chars.Exported"), written, folder.FolderName);
         }
         catch (Exception ex)
         {
             StatusText.Text = string.Format(Str("Chars.ExportFailed"), ex.Message);
-            return;
-        }
-
-        StatusText.Text = string.Format(Str("Chars.Exported"), _lastTargets.Count, root);
-
-        try
-        {
-            Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{first}\"")
-            {
-                UseShellExecute = true,
-            });
-        }
-        catch
-        {
-            // Opening the folder is a convenience; the copy already succeeded.
         }
     }
 

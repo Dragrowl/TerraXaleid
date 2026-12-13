@@ -90,7 +90,10 @@ class MapHeader:
     # tile/wall/liquid/sky/dirt/rock/hell bases
     @property
     def tile_base(self) -> int:
-        return 1
+        # The game's .map stores Type as an index into MapHelper.tileLookup, which starts at 0:
+        # tile 53 (JungleGrass) is written as 72, not 73. Anything else shifts every tile by one
+        # and the map renders as the wrong block (hero plants showing as green mushrooms).
+        return 0
 
     @property
     def wall_base(self) -> int:

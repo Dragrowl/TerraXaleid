@@ -31,7 +31,8 @@ class MapHeader(
     private val tileTotal = tilePrefix[tilePrefix.size - 1]
     private val wallTotal = wallPrefix[wallPrefix.size - 1]
 
-    val tileBase: Int get() = 1
+    // Type is a 0-based index into MapHelper.tileLookup: tile 53 is written as 72, not 73.
+    val tileBase: Int get() = 0
     val wallBase: Int get() = tileBase + tileTotal
     val liquidBase: Int get() = wallBase + wallTotal
     val skyBase: Int get() = liquidBase + 4

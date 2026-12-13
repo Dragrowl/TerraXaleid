@@ -46,6 +46,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -570,7 +571,7 @@ private fun MainFlow(
             },
             onShare = {
                 try {
-                    shareMaps(context, result.targets)
+                    shareMaps(context, result.targets, context.getString(R.string.done_share))
                 } catch (e: Exception) {
                     Toast.makeText(
                         context,
@@ -580,17 +581,15 @@ private fun MainFlow(
                 }
             },
             onExport = {
-                val path = try {
-                    exportMapsForWindows(context, result.targets)
+                try {
+                    shareMaps(context, result.targets, context.getString(R.string.done_export))
                 } catch (e: Exception) {
-                    null
+                    Toast.makeText(
+                        context,
+                        context.getString(R.string.done_share_failed, e.message ?: ""),
+                        Toast.LENGTH_LONG,
+                    ).show()
                 }
-                Toast.makeText(
-                    context,
-                    if (path != null) context.getString(R.string.done_exported, path)
-                    else context.getString(R.string.done_share_failed, "storage"),
-                    Toast.LENGTH_LONG,
-                ).show()
             },
             onClose = {
                 outcome = null
@@ -1219,11 +1218,21 @@ private fun ResultDialog(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    TextButton(onClick = onShare, enabled = outcome.targets.isNotEmpty()) {
-                        Text(stringResource(R.string.done_share))
+                    Button(
+                        onClick = onShare,
+                        enabled = outcome.targets.isNotEmpty(),
+                        shape = androidx.compose.foundation.shape.CircleShape,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Text(stringResource(R.string.done_share), maxLines = 1)
                     }
-                    TextButton(onClick = onExport, enabled = outcome.targets.isNotEmpty()) {
-                        Text(stringResource(R.string.done_export))
+                    OutlinedButton(
+                        onClick = onExport,
+                        enabled = outcome.targets.isNotEmpty(),
+                        shape = androidx.compose.foundation.shape.CircleShape,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Text(stringResource(R.string.done_export), maxLines = 1)
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1326,19 +1335,8 @@ private fun SearchBanner(query: String, onQueryChange: (String) -> Unit, hint: S
     )
 }
 
-/** Copies the freshly written maps somewhere another machine can pick them up. */
-private fun exportMapsForWindows(context: Context, files: List<java.io.File>): String {
-    val dir = java.io.File(
-        Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
-        "TerraXaleid",
-    )
-    if (!dir.exists()) dir.mkdirs()
-    files.forEach { it.copyTo(java.io.File(dir, it.name), overwrite = true) }
-    return dir.absolutePath
-}
-
 /** Hands the maps to the system share sheet through a content:// Uri. */
-private fun shareMaps(context: Context, files: List<java.io.File>) {
+private fun shareMaps(context: Context, files: List<java.io.File>, title: String) {
     val cache = java.io.File(context.cacheDir, "exports").apply { mkdirs() }
     val authority = context.packageName + ".fileprovider"
     val uris = files.map { src ->
@@ -1354,7 +1352,7 @@ private fun shareMaps(context: Context, files: List<java.io.File>) {
     if (send.resolveActivity(context.packageManager) == null) {
         throw IllegalStateException(context.getString(R.string.done_share_no_target))
     }
-    val chooser = Intent.createChooser(send, context.getString(R.string.done_share))
+    val chooser = Intent.createChooser(send, title)
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     context.startActivity(chooser)
 }
