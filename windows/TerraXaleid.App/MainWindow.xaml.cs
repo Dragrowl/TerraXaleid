@@ -681,12 +681,20 @@ public partial class MainWindow : Window
                     string flatGuid = Guid.TryParse(guid, out Guid parsedGuid)
                         ? Convert.ToHexStringLower(parsedGuid.ToByteArray())
                         : guid.Replace("-", string.Empty).ToLowerInvariant();
-                    if (!_worldByGuid.TryGetValue(flatGuid, out string? world) || world is null)
-                        world = _worldNames.TryGetValue(guid, out string? byFile) && byFile is not null ? byFile : null;
-                    if (world is null && _worldNames.TryGetValue(flatGuid, out string? byFlat) && byFlat is not null)
+                    // wld 里存的是大端 hex（Guid.ToString("N")），
+                    // 而 Guid.ToByteArray() 是小端，两者字符串不同——都要试。
+                    string bigEndian = Guid.TryParse(guid, out Guid g2)
+                        ? g2.ToString("N").ToLowerInvariant()
+                        : guid.Replace("-", string.Empty).ToLowerInvariant();
+                    string? world = null;
+                    if (_worldByGuid.TryGetValue(bigEndian, out string? byBig) && byBig is not null)
+                        world = byBig;
+                    if (world is null && _worldByGuid.TryGetValue(flatGuid, out string? byFlat) && byFlat is not null)
                         world = byFlat;
-                    if (world is null && _worldByGuid.TryGetValue(guid, out string? byDash) && byDash is not null)
-                        world = byDash;
+                    if (world is null && _worldNames.TryGetValue(guid, out string? byFile) && byFile is not null)
+                        world = byFile;
+                    if (world is null && _worldNames.TryGetValue(bigEndian, out string? byFileN) && byFileN is not null)
+                        world = byFileN;
                     world ??= guid;
 
                     var info = new FileInfo(file);
