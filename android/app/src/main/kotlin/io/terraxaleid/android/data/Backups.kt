@@ -101,7 +101,8 @@ object Backups {
                 val character = parent.substringAfterLast('/')
                 MapBackupRow(
                     mapName = map.name,
-                    worldName = byWorld[map.name.lowercase()]?.name ?: map.name,
+                    worldName = byWorld[map.name.lowercase()]?.name
+                        ?: map.name.substringBeforeLast('.', map.name),
                     characterName = character,
                     mapPath = map.path,
                     mapSize = map.size,
