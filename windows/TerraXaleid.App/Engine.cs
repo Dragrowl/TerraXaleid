@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.IO.Compression;
 using System.Text.Json;
 
@@ -116,7 +117,10 @@ internal static class Engine
                 .FirstOrDefault(n => n.EndsWith("engine.zip", StringComparison.OrdinalIgnoreCase));
             if (res is null) return null;
 
-            string version = asm.GetName().Version?.ToString() ?? "0";
+            // FileVersion (0.1.1.1) not AssemblyVersion (0.1.1.0): two patches on the same
+            // base version must not share one unpack directory.
+            string version = asm.GetCustomAttribute<AssemblyFileVersionAttribute>()?.Version
+                             ?? asm.GetName().Version?.ToString() ?? "0";
             string root = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "TerraXaleid", "engine-" + version);
