@@ -1291,8 +1291,8 @@ private fun rootText(raw: String): String = when (raw) {
 /** Column count for the card grids: landscape phones and tablets get 2–4 columns, portrait 1. */
 private fun gridColumns(width: androidx.compose.ui.unit.Dp): Int = when {
     width >= 1240.dp -> 4
-    width >= 820.dp -> 3
-    width >= 560.dp -> 2
+    width >= 1000.dp -> 3
+    width >= 720.dp -> 2
     else -> 1
 }
 

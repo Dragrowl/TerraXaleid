@@ -183,15 +183,22 @@ public partial class MainWindow : Window
 
         // cards stretch to fill the row, so the column count follows the available width
         WorldList.SizeChanged += (_, _) => UpdateWorldColumns();
+        WorldScroll.SizeChanged += (_, _) => UpdateWorldColumns();
         UpdateWorldColumns();
     }
 
-    /// <summary>Roughly 300 px per card: as many whole cards as fit, then they share the width.</summary>
+    /// <summary>A card needs ~330 px before its tags stop clipping; fit as many whole ones as the
+    /// viewport allows, never fewer than one.</summary>
     private void UpdateWorldColumns()
     {
-        double available = WorldList.ActualWidth;
-        if (available <= 0) available = ActualWidth - 96;
-        int columns = (int)Math.Floor((available - 24) / 300);
+        const double minCard = 330;
+        const double gap = 12;
+
+        double available = WorldScroll.ViewportWidth;
+        if (double.IsNaN(available) || available <= 0) available = WorldScroll.ActualWidth;
+        if (available <= 0) available = ActualWidth - 120;
+
+        int columns = (int)Math.Floor((available + gap) / (minCard + gap));
         WorldColumns = Math.Clamp(columns, 1, 6);
     }
 
@@ -675,9 +682,12 @@ public partial class MainWindow : Window
                         ? Convert.ToHexStringLower(parsedGuid.ToByteArray())
                         : guid.Replace("-", string.Empty).ToLowerInvariant();
                     if (!_worldByGuid.TryGetValue(flatGuid, out string? world) || world is null)
-                    {
-                        world = _worldNames.TryGetValue(guid, out string? byFile) && byFile is not null ? byFile : guid;
-                    }
+                        world = _worldNames.TryGetValue(guid, out string? byFile) && byFile is not null ? byFile : null;
+                    if (world is null && _worldNames.TryGetValue(flatGuid, out string? byFlat) && byFlat is not null)
+                        world = byFlat;
+                    if (world is null && _worldByGuid.TryGetValue(guid, out string? byDash) && byDash is not null)
+                        world = byDash;
+                    world ??= guid;
 
                     var info = new FileInfo(file);
                     string kind = mapName.EndsWith(".bak", StringComparison.OrdinalIgnoreCase)
@@ -704,6 +714,27 @@ public partial class MainWindow : Window
     private void OnRestoreBackup(object sender, RoutedEventArgs e)
     {
         if ((sender as Button)?.Tag is not BackupRow row)
+        {
+            return;
+        }
+
+        var info = new FileInfo(row.Path);
+        if (!info.Exists)
+        {
+            MessageBox.Show(this, "这份备份文件已经不在了，列表可能没刷新。",
+                "TerraXaleid", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        // 小于 1 KB 的备份恢复出来基本是全黑地图——拦一道，但仍允许用户自己决定。
+        bool tiny = info.Length < 1024;
+        string head = tiny
+            ? $"这份备份只有 {info.Length} 字节，恢复后地图基本是全黑的。\n\n{row.Title}\n{info.LastWriteTime:yyyy-MM-dd HH:mm}\n\n仍然要恢复吗？"
+            : $"用这份备份覆盖当前地图？\n\n{row.Title}\n{info.Length / 1024.0:F0} KB · {info.LastWriteTime:yyyy-MM-dd HH:mm}\n\n当前地图会先被轮换成 .bak。";
+        var confirm = MessageBox.Show(this, head, "TerraXaleid",
+            MessageBoxButton.OKCancel,
+            tiny ? MessageBoxImage.Warning : MessageBoxImage.Question);
+        if (confirm != MessageBoxResult.OK)
         {
             return;
         }

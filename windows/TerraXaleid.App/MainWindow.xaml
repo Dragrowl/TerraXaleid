@@ -109,7 +109,7 @@
                                HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,150,0,0"
                                FontSize="{DynamicResource App.Font.Body}" Foreground="{DynamicResource App.TextSoft}"
                                Visibility="Collapsed" />
-                    <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                    <ScrollViewer x:Name="WorldScroll" Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                                   Margin="20,0,0,12">
                         <ItemsControl x:Name="WorldList" Margin="0,58,8,0" VerticalAlignment="Top">
                             <ItemsControl.ItemsPanel>
