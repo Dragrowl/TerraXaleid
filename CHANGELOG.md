@@ -11,6 +11,19 @@
 - `dist/` 文件名只带 `versionName`（`TerraXaleid-0.1.0-dev.N.apk`），不带 `-release`、`-shizuku` 之类定语；
   构建类型与改动内容进提交信息、git tag 和本文件。
 
+## [0.1.2] - 2026-12-13
+
+### 修复
+
+- **Windows 装完启动就崩（`ModuleNotFoundError: No module named 'numpy'`）**：内置的 CPython 3.12.7 是 embeddable 发行版，`python312._pth` 只挂了 `python312.zip` 和当前目录，没有 `Lib\site-packages`，而 `mapfmt.py` 需要 numpy。现在把 numpy 1.26.4 放进 `engine\python\Lib\site-packages`，并在 `_pth` 里加上该路径。
+- **单文件版提示「找不到 engine_cli.py」**：`PublishSingleFile` 不会把 `None + CopyToOutputDirectory` 的 `engine\` 目录塞进 exe，双击后旁边没有引擎。现在构建时把 `engine\` 压成 `engine.zip` 作为嵌入资源；首次启动解压到 `%LOCALAPPDATA%\TerraXaleid\engine-<版本>`，Python 与脚本都从那里跑，升级时按版本目录隔离，不覆盖旧目录。
+- 安装版程序集不再重复携带 `engine.zip`（`EmbeddedResource` 只在 `PublishSingleFile=true` 时生效），`TerraXaleid.dll` 从 26.8 MB 回到 0.33 MB。
+
+### 变更
+
+- Windows `0.1.2`（FileVersion `0.1.2.0`）／Android `0.1.2`（versionCode 52）。
+- 单文件 exe 体积 170 MB（内含 26.5 MB 的引擎包），安装包 89 MB。
+
 ## [0.1.1] - 2026-12-13
 
 ### 修复

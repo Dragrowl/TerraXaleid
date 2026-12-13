@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.IO.Compression;
 using System.Text.Json;
 
 namespace TerraXaleid;
@@ -79,14 +80,79 @@ internal static class Engine
         _script = LocateScript();
     }
 
+    private static string? _engineRoot;
+
+    /// <summary>
+    /// Directory holding engine_cli.py: next to the exe (installer / dev checkout) or, for the
+    /// single-file build, unpacked from the embedded engine.zip into %LOCALAPPDATA%.
+    /// </summary>
+    private static string? EngineRoot()
+    {
+        if (_engineRoot is not null) return _engineRoot;
+
+        string exeDir = AppContext.BaseDirectory;
+        foreach (string probe in new[] { Path.Combine(exeDir, "engine"), exeDir })
+        {
+            if (File.Exists(Path.Combine(probe, "engine_cli.py"))) return _engineRoot = probe;
+        }
+
+        var dir = new DirectoryInfo(exeDir);
+        for (int i = 0; i < 8 && dir is not null; i++, dir = dir.Parent)
+        {
+            string candidate = Path.Combine(dir.FullName, "engine");
+            if (File.Exists(Path.Combine(candidate, "engine_cli.py"))) return _engineRoot = candidate;
+            if (File.Exists(Path.Combine(dir.FullName, "engine_cli.py"))) return _engineRoot = dir.FullName;
+        }
+
+        return _engineRoot = UnpackEngine();
+    }
+
+    private static string? UnpackEngine()
+    {
+        try
+        {
+            var asm = typeof(Engine).Assembly;
+            string? res = asm.GetManifestResourceNames()
+                .FirstOrDefault(n => n.EndsWith("engine.zip", StringComparison.OrdinalIgnoreCase));
+            if (res is null) return null;
+
+            string version = asm.GetName().Version?.ToString() ?? "0";
+            string root = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "TerraXaleid", "engine-" + version);
+            string marker = Path.Combine(root, "engine_cli.py");
+            if (File.Exists(marker)) return root;
+
+            Directory.CreateDirectory(root);
+            using Stream? stream = asm.GetManifestResourceStream(res);
+            if (stream is null) return null;
+            using var archive = new ZipArchive(stream, ZipArchiveMode.Read);
+            foreach (var entry in archive.Entries)
+            {
+                if (string.IsNullOrEmpty(entry.Name)) continue;
+                string target = Path.Combine(root, entry.FullName.Replace('/', Path.DirectorySeparatorChar));
+                string? parent = Path.GetDirectoryName(target);
+                if (!string.IsNullOrEmpty(parent)) Directory.CreateDirectory(parent);
+                entry.ExtractToFile(target, overwrite: true);
+            }
+
+            return File.Exists(marker) ? root : null;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
     private static IEnumerable<string> PythonCandidates()
     {
-        // Bundled first: the installer/single-file ships an embeddable CPython under engine\python,
-        // so a machine without any Python install still lights maps.
-        string bundled = Path.Combine(AppContext.BaseDirectory, "engine", "python", "python.exe");
-        if (File.Exists(bundled))
+        // Bundled first: the installer ships engine\python next to the exe; the single-file build
+        // unpacks it into %LOCALAPPDATA% on first run, so no system Python is required either way.
+        string? engineDir = EngineRoot();
+        if (engineDir is not null)
         {
-            yield return bundled;
+            string bundled = Path.Combine(engineDir, "python", "python.exe");
+            if (File.Exists(bundled)) yield return bundled;
         }
 
         foreach (string dir in (Environment.GetEnvironmentVariable("PATH") ?? string.Empty)
@@ -142,26 +208,10 @@ internal static class Engine
 
     private static string? LocateScript()
     {
-        // Shipped layout: <exe dir>\engine\engine_cli.py
-        string exeDir = AppContext.BaseDirectory;
-        foreach (string probe in new[]
-                 {
-                     Path.Combine(exeDir, "engine", "engine_cli.py"),
-                     Path.Combine(exeDir, "engine_cli.py"),
-                 })
-        {
-            if (File.Exists(probe)) return probe;
-        }
-
-        // Development layout: walk up looking for the repo checkout.
-        var dir = new DirectoryInfo(exeDir);
-        for (int i = 0; i < 8 && dir is not null; i++, dir = dir.Parent)
-        {
-            string candidate = Path.Combine(dir.FullName, "engine_cli.py");
-            if (File.Exists(candidate)) return candidate;
-        }
-
-        return null;
+        string? root = EngineRoot();
+        if (root is null) return null;
+        string script = Path.Combine(root, "engine_cli.py");
+        return File.Exists(script) ? script : null;
     }
 
     private static (int Code, string Out, string Err) Run(IEnumerable<string> args, int timeoutMs = 180_000)
@@ -283,7 +333,7 @@ internal static class Engine
     private static string CodeHint(int code, string stderr) => code switch
     {
         -2 => "找不到 Python：请安装 Python 3.10+ 或设置 TERRAXALEID_PYTHON 指向 python.exe",
-        -3 => "找不到 engine_cli.py：请把 engine 目录放在程序旁边",
+        -3 => "引擎文件缺失：安装版请重新安装；单文件版会解压到 %LOCALAPPDATA%\\TerraXaleid，请确认该目录可写",
         -4 => "Python 引擎超时",
         _ => string.IsNullOrWhiteSpace(stderr) ? $"引擎退出码 {code}" : stderr.Trim(),
     };

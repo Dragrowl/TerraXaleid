@@ -86,3 +86,6 @@ obj/
 
 # 随包 CPython（构建时由 scripts/build-windows.ps1 下载，不入库）
 windows/TerraXaleid.App/engine/python/
+
+# single-file build artifact
+windows/TerraXaleid.App/engine.zip

@@ -6,8 +6,8 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
-    <Version>0.1.1</Version>
-    <FileVersion>0.1.1.0</FileVersion>
+    <Version>0.1.2</Version>
+    <FileVersion>0.1.2.0</FileVersion>
     <AssemblyName>TerraXaleid</AssemblyName>
     <Product>TerraXaleid</Product>
     <Company>Dragr0wl</Company>
@@ -23,6 +23,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- single-file build: the engine travels inside the exe and unpacks to %LOCALAPPDATA% -->
+    <EmbeddedResource Include="engine.zip" Condition="Exists('engine.zip') And '$(PublishSingleFile)' == 'true'" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(PublishSingleFile)' != 'true'">
+    <!-- installer / dev builds run the engine from a sibling folder -->
     <None Include="engine\*.py" CopyToOutputDirectory="PreserveNewest" />
     <None Include="engine\python\**\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
