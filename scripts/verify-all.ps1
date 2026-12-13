@@ -1,6 +1,6 @@
-<#
+﻿<#
 .SYNOPSIS
-    Runs every L1 self test: Python, C#, Kotlin.
+    Runs every L1 self test: Python, Kotlin. (C# is frozen and no longer verified.)
 
 .DESCRIPTION
     Each language runs in its own child process so a failure in one does not stop the others.
@@ -69,10 +69,7 @@ Invoke-Step 'python selftest' {
     } finally { Pop-Location }
 }
 
-Invoke-Step 'csharp selftest' {
-    & powershell -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'verify-dotnet.ps1') @sample
-}
-
+# C# 端已冻结（Windows 改走 engine_cli.py，2026-12-14 维护者决定不再验证该腿）。
 Invoke-Step 'kotlin selftest' {
     & powershell -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'verify-kotlin.ps1') @sample
 }
