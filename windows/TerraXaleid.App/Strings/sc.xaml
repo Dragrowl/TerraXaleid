@@ -87,4 +87,6 @@
     <sys:String x:Key="Chars.Export">导出为 Android 格式</sys:String>
     <sys:String x:Key="Chars.Exported">已导出 {0} 个地图到 {1}</sys:String>
     <sys:String x:Key="Chars.ExportFailed">导出失败：{0}</sys:String>
+    <sys:String x:Key="App.PreparingTitle">正在准备引擎</sys:String>
+    <sys:String x:Key="App.PreparingBody">首次启动需要解压运行环境（约 30 秒），请稍候。</sys:String>
 </ResourceDictionary>

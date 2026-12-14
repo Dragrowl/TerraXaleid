@@ -88,10 +88,10 @@
 - 待做：改成纯 Python + `array`，或保留 numpy 但裁掉 `numpy.libs`（需验证不触发 BLAS 符号）。
 - 成本：1 天（含三端一致性回归）。
 
-### 6. 单文件首次启动解压 79 MB，约 30 秒无提示
-- 现状：`Engine.cs` 的 `UnpackEngine()` 同步解压，UI 期间是空白窗口。
-- 要改：解压放到后台任务 + 窗口里显示进度条；或首次解压前弹一句「正在准备引擎（约 30 秒）」。
-- 成本：2 小时。
+### 6. 单文件首次启动解压 79 MB，约 30 秒无提示 —— **已做**（2026-12-15）
+- 原状：`Engine.cs` 的 `UnpackEngine()` 同步解压，UI 期间是空白窗口。
+- 已改：`App.OnStartup` 在 `NeedsFirstRunUnpack()` 为真时先显示置顶提示窗（「正在准备引擎 / 首次启动需要解压运行环境（约 30 秒）」），解压完成后再关闭并进入主窗口；文案四语言（`App.PreparingTitle` / `App.PreparingBody`）。
+- 实测：干净缓存下启动，420×150 提示窗约在 1.0 s 出现、约 1.4 s 后消失，主窗口约 3 s 出现。
 
 ### 7. 版本号仍是三处手改
 - 现状：`TerraXaleid.App.csproj`（`Version` / `FileVersion`）、`app/build.gradle.kts`（`versionCode` / `versionName`）、`TerraXaleid.iss`（`AppVersion` / `VersionInfoVersion`），外加 `README.md`、`CHANGELOG.md`。

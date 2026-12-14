@@ -87,4 +87,6 @@
     <sys:String x:Key="Chars.Export">Export for Android</sys:String>
     <sys:String x:Key="Chars.Exported">Exported {0} map(s) to {1}</sys:String>
     <sys:String x:Key="Chars.ExportFailed">Export failed: {0}</sys:String>
+    <sys:String x:Key="App.PreparingTitle">Preparing the engine</sys:String>
+    <sys:String x:Key="App.PreparingBody">First launch unpacks the bundled engine (about 30 seconds). Please wait.</sys:String>
 </ResourceDictionary>

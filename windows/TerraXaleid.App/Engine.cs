@@ -90,23 +90,48 @@ internal static class Engine
     private static string? EngineRoot()
     {
         if (_engineRoot is not null) return _engineRoot;
+        return _engineRoot = FindShippedEngine() ?? UnpackEngine();
+    }
 
+    private static string? FindShippedEngine()
+    {
         string exeDir = AppContext.BaseDirectory;
         foreach (string probe in new[] { Path.Combine(exeDir, "engine"), exeDir })
         {
-            if (File.Exists(Path.Combine(probe, "engine_cli.py"))) return _engineRoot = probe;
+            if (File.Exists(Path.Combine(probe, "engine_cli.py"))) return probe;
         }
 
         var dir = new DirectoryInfo(exeDir);
         for (int i = 0; i < 8 && dir is not null; i++, dir = dir.Parent)
         {
             string candidate = Path.Combine(dir.FullName, "engine");
-            if (File.Exists(Path.Combine(candidate, "engine_cli.py"))) return _engineRoot = candidate;
-            if (File.Exists(Path.Combine(dir.FullName, "engine_cli.py"))) return _engineRoot = dir.FullName;
+            if (File.Exists(Path.Combine(candidate, "engine_cli.py"))) return candidate;
+            if (File.Exists(Path.Combine(dir.FullName, "engine_cli.py"))) return dir.FullName;
         }
-
-        return _engineRoot = UnpackEngine();
+        return null;
     }
+
+    /// <summary>
+    /// True while the single-file build still has to unpack its embedded engine.zip on first run.
+    /// The window shows a "preparing" splash instead of sitting blank for ~30 s.
+    /// </summary>
+    public static bool NeedsFirstRunUnpack()
+    {
+        if (_engineRoot is not null || FindShippedEngine() is not null) return false;
+        var asm = typeof(Engine).Assembly;
+        string? res = asm.GetManifestResourceNames()
+            .FirstOrDefault(n => n.EndsWith("engine.zip", StringComparison.OrdinalIgnoreCase));
+        if (res is null) return false;
+        string version = asm.GetCustomAttribute<AssemblyFileVersionAttribute>()?.Version
+                         ?? asm.GetName().Version?.ToString() ?? "0";
+        string root = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "TerraXaleid", "engine-" + version);
+        return !File.Exists(Path.Combine(root, "engine_cli.py"));
+    }
+
+    /// <summary>Expands the shipped engine if needed; called by the splash screen.</summary>
+    public static void Prepare() => _ = EngineRoot();
 
     private static string? UnpackEngine()
     {
