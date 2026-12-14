@@ -25,7 +25,7 @@
 
 ## P0 · 已知缺陷
 
-### 1. 奇异植物（Strange Plant）地图显示错误 —— 根因已定位（2026-12-13 夜）
+### 1. 奇异植物（Strange Plant）地图显示错误 —— **已修**（2026-12-15）
 - 现象（用户实测）：地图上显示成「染料绿蘑菇」，靠近重新探索后变成「红色奇异植物」。
 - 根因：**`.map` 的 `Type` 不是 tile id，而是 `MapHelper.tileLookup[tileId] + baseOption`。**
 - 反编译证据（`ilspycmd -t Terraria.Map.MapHelper Terraria.exe` → `tools/video/MapHelper.u8.cs`）：
@@ -59,6 +59,8 @@
   C# `PcMapFormat` 已冻结，只留档。
 - 顺带：奇异植物四色要跟游戏一致，`baseOption` 需按 frame 选；整图点亮可先一律 0（颜色偏一档，不认错物件）。
 - 成本：路线 1 约 2–3 小时（含三端回归）；路线 3 约 1 小时但表不全。
+- 已修：`mapfmt.py` / `MapFile.kt` / `MapHeader.kt` 的 `Type` 基址改为 0（与 `tileLookup` 一致），并加
+  `scripts/verify-map-types.py` 对照游戏所写 `.map` header 校验；回声漆同类问题见提交 `809f5ad`。
 
 ### 2. 版本号命名已定：后续用 `0.1.N`
 - 决策（2026-12-13）：`0.1.1-Patch.1` 是**紧急修订版**，命名保持不动；今后不再用 `-Patch.N`，一律 `0.1.2`、`0.1.3` … `0.1.N`。

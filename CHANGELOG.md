@@ -11,6 +11,28 @@
   **导出为 Windows 格式**（复制到 `Download/TerraXaleid/`，Toast 报出完整路径）。
 - Windows 端对应位置加了 **导出为 Android 格式**：把本次写出的 `.map` 复制到
   `Downloads\TerraXaleid\`，文件名前加角色目录名避免同名覆盖，并打开资源管理器定位。
+- 单文件版首次启动解压引擎（约 30 秒）时显示提示窗口「正在准备引擎」。
+
+### 修复
+
+- **奇异植物等方块的地图编号整体错位**：`.map` 的 `Type` 应以 `MapHelper.tileLookup` 的起始下标（0）为基，
+  之前整体偏了 1；现在把基址改为 0（227 → 335 等变体），并加了 `scripts/verify-map-types.py` 对照游戏 header 校验。
+- **回声漆（Echo Coating）物块不该出现在地图上**：游戏把它记在 tile 的第 4 个 flags 字节（`Tile.invisibleBlock` /
+  `invisibleWall`），`MapHelper.GetTileType` 遇到它直接按空位处理。现在 `worldfmt` 读取该字节并在 `build_arrays` 中
+  跳过不可见方块/墙，让其落入液体 → 墙 → 深度背景；Kotlin 侧 `World`/`WorldFile`/`Reveal` 同步，Python 与 Kotlin
+  自测各加 4 条断言。
+- **Kotlin RLE 写出丢失 `Type` 高字节**（`Type >= 256` 时被写成 0），现补往返测试。
+- **卡片状态文案统一**：改为 `未点亮` / `已点亮 · 91 KB` / `已点亮 · 损坏`（大小按 B/KB/MB），损坏地图解析失败后不再作为模板；
+  地图最小合法长度从 1024 改为 283，0 字节地图不再显示「已有点亮」。
+- **备份页与角色页小修**：世界名解析区分大小端、微备份恢复前强警告、备份条目大小 chip 写成「地图 X」、
+  备份条目摘要标题去掉 `.map` 后缀、无模板提示改为可操作文案、点亮/导出按钮状态跟随当前选中。
+- **Android 授权说明**：「所有文件访问权限」只用于便携目录（`Download/TerrariaSaves` 等），不再与 Shizuku 说明矛盾。
+
+### 开发
+
+- 新增 `scripts/smoke-windows.ps1`（单文件首次解压 + 安装版静默安装后跑一遍引擎 `list`）。
+- 新增 `scripts/verify-map-rle.py` 与 `scripts/verify-map-types.py`，`scripts/verify-all.ps1` 增加 `.map` RLE 结构腿。
+- 构建前把根目录的引擎脚本同步进 `windows/TerraXaleid.App/engine/`，避免桌面端用旧解析。
 
 ## 版本号约定
 
