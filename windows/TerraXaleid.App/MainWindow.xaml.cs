@@ -522,6 +522,7 @@ public partial class MainWindow : Window
         int worlds = 0, written = 0, failed = 0;
         string? firstError = null;
         string? summary = null;
+        var items = new List<DoneItem>();
 
         try
         {
@@ -534,6 +535,7 @@ public partial class MainWindow : Window
                 {
                     failed++;
                     firstError ??= error;
+                    items.Add(new DoneItem(row.Name, error ?? "verify failed", false));
                     continue;
                 }
 
@@ -552,11 +554,13 @@ public partial class MainWindow : Window
                         File.Move(temp, target, overwrite: true);
                         _lastTargets.Add(target);
                         written++;
+                        items.Add(new DoneItem(row.Name + " · " + Path.GetFileName(characterDir), Str("Done.WrittenBack"), true));
                     }
                     catch (Exception ex)
                     {
                         failed++;
                         firstError ??= ex.Message;
+                        items.Add(new DoneItem(row.Name + " · " + Path.GetFileName(characterDir), ex.Message, false));
                     }
                 }
             }
@@ -578,6 +582,18 @@ public partial class MainWindow : Window
             ApplyFilter();
             // ApplyFilter rewrites the status line, so show the batch result last
             if (summary is not null) StatusText.Text = summary;
+        }
+
+        if (items.Count > 0)
+        {
+            var done = new DoneDialog(
+                items,
+                onShare: _lastTargets.Count > 0 ? () => ExportTargets(_lastTargets.ToList(), Str("Done.ShareTitle")) : null,
+                onUndo: _lastTargets.Count > 0 ? UndoLastTargets : null)
+            {
+                Owner = this,
+            };
+            done.ShowDialog();
         }
     }
 
@@ -842,6 +858,12 @@ public partial class MainWindow : Window
         if (targets.Count == 0) targets.AddRange(_lastTargets);
         if (targets.Count == 0) return;
 
+        ExportTargets(targets, Str("Chars.Export"));
+    }
+
+    /// <summary>Save As for one map, folder picker for several; the share button in the done dialog reuses this.</summary>
+    private void ExportTargets(IReadOnlyList<string> targets, string title)
+    {
         try
         {
             if (targets.Count == 1)
@@ -851,7 +873,7 @@ public partial class MainWindow : Window
                     FileName = Path.GetFileName(targets[0]),
                     DefaultExt = ".map",
                     Filter = "Terraria map (*.map)|*.map|All files (*.*)|*.*",
-                    Title = Str("Chars.Export"),
+                    Title = title,
                 };
 
                 if (dialog.ShowDialog(this) != true) return;
@@ -862,7 +884,7 @@ public partial class MainWindow : Window
                 return;
             }
 
-            var folder = new Microsoft.Win32.OpenFolderDialog { Title = Str("Chars.Export") };
+            var folder = new Microsoft.Win32.OpenFolderDialog { Title = title };
             if (folder.ShowDialog(this) != true) return;
 
             int copied = 0;
@@ -882,6 +904,12 @@ public partial class MainWindow : Window
     }
 
     private void OnUndoClick(object sender, RoutedEventArgs e)
+    {
+        UndoLastTargets();
+    }
+
+    /// <summary>Takes back the maps written by the last run (the pre-reveal map comes back out of .bak).</summary>
+    private void UndoLastTargets()
     {
         if (_lastTargets.Count == 0)
         {
@@ -1460,6 +1488,7 @@ public partial class MainWindow : Window
         if (_world is null || _folder is null || _picked.Count == 0) return;
         int written = 0, failed = 0;
         string? firstError = null;
+        var items = new List<DoneItem>();
 
         try
         {
@@ -1480,17 +1509,20 @@ public partial class MainWindow : Window
                     string dir = Path.Combine(_folder.PlayersDir, character);
                     Directory.CreateDirectory(dir);
                     string target = Path.Combine(dir, mapName);
+                    bool hadMap = File.Exists(target);
                     RotateBackups(target);
                     string tmp = target + ".tmp";
                     File.WriteAllBytes(tmp, image);
                     File.Move(tmp, target, overwrite: true);
                     _lastTargets.Add(target);
                     written++;
+                    items.Add(new DoneItem(character, Str(hadMap ? "Done.WrittenBack" : "Done.WrittenNew"), true));
                 }
                 catch (Exception ex)
                 {
                     failed++;
                     firstError ??= ex.Message;
+                    items.Add(new DoneItem(character, ex.Message, false));
                 }
             }
         }
@@ -1508,6 +1540,15 @@ public partial class MainWindow : Window
         StatusText.Text = failed == 0
             ? string.Format(Str("Chars.Written"), written)
             : string.Format(Str("Chars.WrittenFailed"), written, failed) + (firstError is null ? string.Empty : " · " + firstError);
+
+        var done = new DoneDialog(
+            items,
+            onShare: _lastTargets.Count > 0 ? () => ExportTargets(_lastTargets.ToList(), Str("Done.ShareTitle")) : null,
+            onUndo: _lastTargets.Count > 0 ? UndoLastTargets : null)
+        {
+            Owner = this,
+        };
+        done.ShowDialog();
     }
     /// <summary>Encodes one world into a fresh PC map image, or null with a reason.</summary>
     private byte[]? BuildRevealedMap(WorldRow row, out string? error)

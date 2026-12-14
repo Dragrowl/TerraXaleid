@@ -89,4 +89,9 @@
     <sys:String x:Key="Chars.ExportFailed">Export failed: {0}</sys:String>
     <sys:String x:Key="App.PreparingTitle">Preparing the engine</sys:String>
     <sys:String x:Key="App.PreparingBody">First launch unpacks the bundled engine (about 30 seconds). Please wait.</sys:String>
+    <sys:String x:Key="Done.Title">Done</sys:String>
+    <sys:String x:Key="Done.Share">Share</sys:String>
+    <sys:String x:Key="Done.ShareTitle">Save As</sys:String>
+    <sys:String x:Key="Done.WrittenBack">Written back (original kept as .map.bak)</sys:String>
+    <sys:String x:Key="Done.WrittenNew">Written back (new map)</sys:String>
 </ResourceDictionary>

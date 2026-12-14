@@ -89,4 +89,9 @@
     <sys:String x:Key="Chars.ExportFailed">导出失败：{0}</sys:String>
     <sys:String x:Key="App.PreparingTitle">正在准备引擎</sys:String>
     <sys:String x:Key="App.PreparingBody">首次启动需要解压运行环境（约 30 秒），请稍候。</sys:String>
+    <sys:String x:Key="Done.Title">完成</sys:String>
+    <sys:String x:Key="Done.Share">分享</sys:String>
+    <sys:String x:Key="Done.ShareTitle">另存为</sys:String>
+    <sys:String x:Key="Done.WrittenBack">已写回（原文件备份为 .map.bak）</sys:String>
+    <sys:String x:Key="Done.WrittenNew">已写回（新建地图）</sys:String>
 </ResourceDictionary>

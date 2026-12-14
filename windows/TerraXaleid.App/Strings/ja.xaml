@@ -89,4 +89,9 @@
     <sys:String x:Key="Chars.ExportFailed">書き出しに失敗しました：{0}</sys:String>
     <sys:String x:Key="App.PreparingTitle">エンジンを準備しています</sys:String>
     <sys:String x:Key="App.PreparingBody">初回起動では同梱エンジンを展開します（約 30 秒）。しばらくお待ちください。</sys:String>
+    <sys:String x:Key="Done.Title">完了</sys:String>
+    <sys:String x:Key="Done.Share">共有</sys:String>
+    <sys:String x:Key="Done.ShareTitle">名前を付けて保存</sys:String>
+    <sys:String x:Key="Done.WrittenBack">書き戻しました（元ファイルは .map.bak）</sys:String>
+    <sys:String x:Key="Done.WrittenNew">書き戻しました（新規マップ）</sys:String>
 </ResourceDictionary>

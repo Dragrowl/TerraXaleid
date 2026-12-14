@@ -19,6 +19,9 @@
   1. 一句话说明（「已写回 示例世界 × 鸡」）；
   2. 输出路径明文，如 `手机内部存储/Download/TerrariaSaves/Players/…`（Windows 则是 `%USERPROFILE%\Documents\My Games\Terraria\…`）；
   3. 「分享」按钮 → Android 走 `Intent.ACTION_SEND`（`application/octet-stream`）拉起系统分享抽屉，可发 QQ / TG / 微信，也可用其他 App 打开；Windows 走「在资源管理器中显示」。
+- 进展（2026-12-15）：Android 完成弹窗已有（分享 / 导出为 Windows 格式 / 撤销本次 / 关闭）；Windows 端
+  `DoneDialog` 同样弹出完成弹窗，**分享** = 单文件弹「另存为」（`SaveFileDialog`），多文件弹文件夹选择（`OpenFolderDialog`），
+  另有 **撤销本次** 与 **关闭**；单角色点亮与批量点亮（Ctrl+B）都会弹。
 - 前提：换端（Windows → Kotlin）完成后一起做。
 - 因为有了分享，Android 的「可选输出目录」**降级为非必须**，不做也可以。
 - 验收：写回 → 弹窗出现路径 → 点分享 → 系统抽屉里能选到 QQ/Telegram 并成功发送 `.map`。
