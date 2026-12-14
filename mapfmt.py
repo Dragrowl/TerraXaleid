@@ -272,17 +272,30 @@ def build_arrays(hdr: MapHeader, world, light: int = 255) -> tuple[np.ndarray, n
     safe_t = np.where((t >= 0) & (t < hdr.max_tile_id), t, 0)
     safe_w = np.where((wl >= 0) & (wl < hdr.max_wall_id), wl, 0)
 
+    # Echo Coating is stored as Tile.invisibleBlock / invisibleWall, not as a paint id.
+    # WorldFile.LoadWorldTiles sets those bits and MapHelper.GetTileType bails out with
+    # baseType = 0 when invisibleBlock() is true, so the map must fall through to the
+    # wall / depth background exactly like an empty cell.
+    invisible_block = getattr(world, "invisible_block", None)
+    if invisible_block is None:
+        invisible_block = np.zeros((w, h), dtype=bool)
+    invisible_wall = getattr(world, "invisible_wall", None)
+    if invisible_wall is None:
+        invisible_wall = np.zeros((w, h), dtype=bool)
+    has_tile = (t >= 0) & ~invisible_block
+    has_wall = (wl >= 0) & ~invisible_wall
+
     # Priority follows MapHelper.CreateMapTile: a block wins, then a block-less cell holding enough
     # liquid shows the liquid colour, then the wall, then the depth background.
     liquid_show = np.zeros((w, h), dtype=bool)
     liquid_type = np.zeros((w, h), dtype=np.uint16)
     if getattr(world, "liquids", None) is not None:
-        liquid_show = (t < 0) & (world.liquids > world.LIQUID_PAINT_THRESHOLD)
+        liquid_show = ~has_tile & (world.liquids > world.LIQUID_PAINT_THRESHOLD)
         liquid_type = (hdr.liquid_base + world.liquid_kinds.astype(np.uint16))
 
-    types = np.where(t >= 0, tile_lut[safe_t],
+    types = np.where(has_tile, tile_lut[safe_t],
                      np.where(liquid_show, liquid_type,
-                              np.where(wl >= 0, wall_lut[safe_w], bg[None, :])))
+                              np.where(has_wall, wall_lut[safe_w], bg[None, :])))
     lights = np.full((w, h), light, dtype=np.uint8)
     colors = np.zeros((w, h), dtype=np.uint8)
     return types.astype(np.uint16), lights, colors
@@ -429,3 +442,51 @@ def write_map_rle(path: str, hdr: "MapHeader", types: np.ndarray, lights: np.nda
     with open(path, "wb") as fh:
         fh.write(blob)
     return len(blob)
+
+
+def read_map_rle(path):
+    """Decode a version-2 (RLE) .map. Returns (header, types, lights, colors)."""
+    with open(path, "rb") as fh:
+        data = fh.read()
+    hdr, end = read_header(data)
+    raw = zlib.decompress(data[end:], -15)
+    w, h = hdr.width, hdr.height
+    types = np.zeros((w, h), dtype=np.uint16)
+    lights = np.full((w, h), 255, dtype=np.uint8)
+    colors = np.zeros((w, h), dtype=np.uint8)
+    pos = 0
+    k = 0
+    total = w * h
+    while pos < len(raw) and k < total:
+        b3 = raw[pos]; pos += 1
+        seg = (b3 >> 1) & 7
+        paint = 0
+        if b3 & 0x01:
+            b4 = raw[pos]; pos += 1
+            paint = (b4 >> 1) & 0x1F
+            if b4 & 0x01:
+                pos += 1
+        val = 0
+        if seg in (1, 2, 7):
+            val = raw[pos]; pos += 1
+            if b3 & 0x10:
+                val |= raw[pos] << 8; pos += 1
+        light = 255
+        if b3 & 0x20:
+            light = raw[pos]; pos += 1
+        if b3 & 0x80:
+            run = raw[pos] | (raw[pos + 1] << 8); pos += 2
+        elif b3 & 0x40:
+            run = raw[pos]; pos += 1
+        else:
+            run = 0
+        for n in range(run + 1):
+            idx = k + n
+            if idx >= total:
+                break
+            y, x = divmod(idx, w)
+            types[x, y] = val
+            lights[x, y] = light
+            colors[x, y] = paint
+        k += run + 1
+    return hdr, types, lights, colors

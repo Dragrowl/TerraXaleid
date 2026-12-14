@@ -42,6 +42,7 @@ fun main(args: Array<String>) {
     difficultyTable()
     roundTripSynthetic()
     revealOverwritesEverything()
+    echoCoating()
     importantFrameSkip()
     playerMapNaming()
     largeWorldBuild()
@@ -224,6 +225,36 @@ private fun revealOverwritesEverything() {
     val bg = Reveal.build(header, emptyWorld)
     check(bg.types[0].toInt() == header.skyType(0, 20.0), "row 0 background is the sky gradient")
     check(bg.types[total - 1].toInt() == header.hellBase, "last row background is hell")
+}
+
+private fun echoCoating() {
+    val size = SYNTHETIC_SIZE
+    val header = syntheticHeader(size, size, 8, 4)
+    val total = size * size
+    val tiles = ShortArray(total) { 1 }          // stone everywhere
+    val walls = ShortArray(total) { 2 }
+    val invBlock = BooleanArray(total)
+    val invWall = BooleanArray(total)
+    val echoBlock = size + 1                     // echo-coated stone
+    val wallBehindStone = size + 2               // echo-coated wall, stone in front
+    val wallOnly = size + 3                      // echo-coated wall, nothing in front
+    invBlock[echoBlock] = true
+    invWall[wallBehindStone] = true
+    invWall[wallOnly] = true
+    tiles[wallOnly] = -1
+
+    val world = World("synthetic", 7, size, size, 20.0, 40.0, tiles, walls,
+        invisibleBlock = invBlock, invisibleWall = invWall)
+    val revealed = Reveal.build(header, world)
+
+    check(revealed.types[echoBlock].toInt() == header.wallType(2),
+        "echo block falls through to its wall (got ${revealed.types[echoBlock].toInt()})")
+    check(revealed.types[1].toInt() == header.tileType(1),
+        "plain block keeps its tile type (got ${revealed.types[1].toInt()})")
+    check(revealed.types[wallBehindStone].toInt() == header.tileType(1),
+        "an invisible wall does not hide the block in front of it")
+    check(revealed.types[wallOnly].toInt() >= header.skyBase,
+        "echo wall falls through to a depth background (got ${revealed.types[wallOnly].toInt()})")
 }
 
 /**

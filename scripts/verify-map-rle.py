@@ -38,13 +38,17 @@ def decode(path):
     segs = {}
     lights = 0
     tiles = 0
+    colored = 0
+    color_hist = {}
     while pos < len(raw):
         b3 = raw[pos]
         pos += 1
         seg = (b3 >> 1) & 7
+        paint = 0
         if b3 & 0x01:                       # b4 present
             b4 = raw[pos]
             pos += 1
+            paint = (b4 >> 1) & 0x1F
             if b4 & 0x01:                   # b5 present
                 pos += 1
         if seg in TYPED_SEGMENTS:           # type byte (+ optional high byte)
@@ -66,6 +70,9 @@ def decode(path):
         cells += run + 1
         rows += 1
         segs[seg] = segs.get(seg, 0) + 1
+        if paint:
+            colored += run + 1
+            color_hist[paint] = color_hist.get(paint, 0) + run + 1
 
     return dict(
         path=path,
@@ -81,6 +88,8 @@ def decode(path):
         leftover=len(raw) - pos,
         tiles=tiles,
         lights=lights,
+        colored=colored,
+        color_hist=color_hist,
         segs=dict(sorted(segs.items())),
     )
 

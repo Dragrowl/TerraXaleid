@@ -81,6 +81,44 @@ def roundtrip_synthetic() -> bool:
     return good
 
 
+def echo_coating() -> bool:
+    """Echo Coating is Tile.invisibleBlock, not a paint id: the cell must fall through."""
+    w = h = 8
+    hdr = mapfmt.MapHeader(raw=b"", world_name="echo", world_id=9, width=w, height=h,
+                           max_tile_id=8, max_wall_id=4,
+                           tile_counts=[1] * 8, wall_counts=[1] * 4)
+    hdr.raw = (struct.pack("<i", mapfmt.FILE_VERSION) + b"relogic" + bytes([1]) +
+               struct.pack("<I", mapfmt.REVISION) + b"\0" * 8 +
+               bytes([4]) + b"echo" +
+               struct.pack("<iii", 9, h, w) +
+               struct.pack("<hh", 8, 4) + struct.pack("<hhhh", 4, 256, 256, 256) +
+               b"\0\0")
+
+    tiles = np.full((w, h), 1, dtype=np.int16)          # solid stone everywhere
+    walls = np.full((w, h), 2, dtype=np.int16)
+    invisible_block = np.zeros((w, h), dtype=bool)
+    invisible_wall = np.zeros((w, h), dtype=bool)
+    invisible_block[2, 3] = True                        # echo-coated stone
+    invisible_wall[5, 6] = True                         # echo-coated wall behind stone
+    invisible_wall[7, 7] = True                         # echo-coated wall, no stone
+    tiles[7, 7] = -1
+
+    world = worldfmt.World(name="echo", world_id=9, width=w, height=h,
+                           surface=2.0, rock_layer=5.0, tiles=tiles, walls=walls,
+                           invisible_block=invisible_block, invisible_wall=invisible_wall)
+    t, _, _ = mapfmt.build_arrays(hdr, world, light=255)
+
+    good = check(int(t[2, 3]) == int(hdr.wall_type(2)),
+                 f"echo block falls through to its wall (got {int(t[2, 3])}, wall {int(hdr.wall_type(2))})")
+    good &= check(int(t[3, 3]) == int(hdr.tile_type(1)),
+                  f"plain block keeps its tile type (got {int(t[3, 3])}, tile {int(hdr.tile_type(1))})")
+    good &= check(int(t[5, 6]) == int(hdr.tile_type(1)),
+                  "an invisible wall does not hide the block in front of it")
+    good &= check(int(t[7, 7]) >= int(hdr.sky_base),
+                  f"echo wall falls through to a depth background (got {int(t[7, 7])}, sky {int(hdr.sky_base)})")
+    return good
+
+
 def real_files(world_path: str, map_path: str) -> bool:
     world = worldfmt.load(world_path)
     hdr, types, lights, _ = mapfmt.read_map(map_path)
@@ -102,7 +140,7 @@ def real_files(world_path: str, map_path: str) -> bool:
 
 
 def main(argv: list[str]) -> int:
-    ok = palette_math() and roundtrip_synthetic()
+    ok = palette_math() and roundtrip_synthetic() and echo_coating()
     if len(argv) >= 3:
         ok = real_files(argv[1], argv[2]) and ok
     print("\nRESULT:", "PASS" if ok else "FAIL")

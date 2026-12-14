@@ -62,11 +62,16 @@ object Reveal {
                 val tile = world.tiles[index].toInt()
                 val wall = world.walls[index].toInt()
                 val liquidAmount = world.liquidAmounts[index].toInt() and 0xFF
+                // Echo Coating: the game never draws a cell whose invisible bit is set
+                // (MapHelper.GetTileType returns baseType = 0), so the cell falls through to
+                // liquid / wall / depth background exactly like an empty one.
+                val visibleTile = tile >= 0 && !world.invisibleBlock[index]
+                val visibleWall = wall >= 0 && !world.invisibleWall[index]
                 types[index] = when {
-                    tile >= 0 -> header.tileType(tile)
+                    visibleTile -> header.tileType(tile)
                     liquidAmount > World.LIQUID_PAINT_THRESHOLD ->
                         header.liquidBase + (world.liquidKinds[index].toInt() and 0xFF)
-                    wall >= 0 -> header.wallType(wall)
+                    visibleWall -> header.wallType(wall)
                     else -> bg
                 }.toShort()
             }

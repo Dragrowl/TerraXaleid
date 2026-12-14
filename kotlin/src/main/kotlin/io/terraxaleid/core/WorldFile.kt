@@ -166,6 +166,8 @@ object WorldFile {
         val walls = ShortArray(total) { -1 }
         val liquidAmounts = ByteArray(total)
         val liquidKinds = ByteArray(total)
+        val invisibleBlock = BooleanArray(total)
+        val invisibleWall = BooleanArray(total)
 
         val start = offsets[1]
         val end = offsets[2]
@@ -178,11 +180,14 @@ object WorldFile {
                 val f1 = r.u8()
                 var f2 = 0
                 var f3 = 0
+                var f4 = 0
                 if ((f1 and 1) != 0) {
                     f2 = r.u8()
                     if ((f2 and 1) != 0) {
                         f3 = r.u8()
-                        if ((f3 and 1) != 0) r.skip(1)   // 4th flags byte: legal, unused here
+                        // 4th flags byte: Echo Coating and Full Bright live here
+                        // (WorldFile.LoadWorldTiles -> tile.invisibleBlock / fullbrightBlock).
+                        if ((f3 and 1) != 0) f4 = r.u8()
                     }
                 }
 
@@ -223,9 +228,13 @@ object WorldFile {
                 if (repeat > height - column) repeat = height - column
 
                 val base = x * height + column
+                val invBlock = (f4 and 0x02) != 0
+                val invWall = (f4 and 0x04) != 0
                 for (i in 0 until repeat) {
                     tiles[base + i] = tileId.toShort()
                     walls[base + i] = wallId.toShort()
+                    invisibleBlock[base + i] = invBlock
+                    invisibleWall[base + i] = invWall
                     if (liquidAmount != 0) {
                         liquidAmounts[base + i] = liquidAmount.toByte()
                         liquidKinds[base + i] = liquidKind.toByte()
@@ -240,7 +249,10 @@ object WorldFile {
             throw TerrariaFormatException("tile stream ended at ${r.position}, expected section 2 at $end")
         }
 
-        return World(name, worldId, width, height, surface, rockLayer, tiles, walls, liquidAmounts, liquidKinds)
+        return World(
+            name, worldId, width, height, surface, rockLayer, tiles, walls,
+            liquidAmounts, liquidKinds, invisibleBlock, invisibleWall,
+        )
     }
 
     fun decodeCreationTime(raw: Long): Instant {

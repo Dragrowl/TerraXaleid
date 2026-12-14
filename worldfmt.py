@@ -39,6 +39,14 @@ class World:
     guid_bytes: bytes = b""   # the 16 bytes as stored; .map files are named after this GUID
     liquids: np.ndarray | None = None       # (width, height) uint8 fill level 0..255
     liquid_kinds: np.ndarray | None = None  # (width, height) uint8 0 water 1 lava 2 honey 3 shimmer
+    paints: np.ndarray | None = None  # (width, height) uint8 tile paint 0..31, 0 = none
+    wall_paints: np.ndarray | None = None  # (width, height) uint8 wall paint 0..31
+    # Echo Coating sets these; the map must not draw the tile / wall at all
+    # (WorldFile.LoadWorldTiles -> Tile.invisibleBlock / invisibleWall).
+    invisible_block: np.ndarray | None = None  # (width, height) bool
+    invisible_wall: np.ndarray | None = None   # (width, height) bool
+    fullbright_block: np.ndarray | None = None # (width, height) bool
+    fullbright_wall: np.ndarray | None = None  # (width, height) bool
 
     # MapHelper.GetWallType only draws liquid above this fill level.
     LIQUID_PAINT_THRESHOLD = 32
@@ -150,20 +158,28 @@ def load(path: str) -> World:
     walls = np.full((width, height), -1, dtype=np.int16)
     liquids = np.zeros((width, height), dtype=np.uint8)        # 0..255 fill level
     liquid_kinds = np.zeros((width, height), dtype=np.uint8)   # 0 water 1 lava 2 honey 3 shimmer
+    paints = np.zeros((width, height), dtype=np.uint8)         # 0 none, 1..31 paint id
+    wall_paints = np.zeros((width, height), dtype=np.uint8)
+    invisible_block = np.zeros((width, height), dtype=bool)
+    invisible_wall = np.zeros((width, height), dtype=bool)
+    fullbright_block = np.zeros((width, height), dtype=bool)
+    fullbright_wall = np.zeros((width, height), dtype=bool)
 
     start, end = offsets[1], offsets[2]
     pos = start
     for x in range(width):
         col = 0
         while col < height:
+            paint = 0
+            wall_paint = 0
             f1 = d[pos]; pos += 1
-            f2 = f3 = 0
+            f2 = f3 = f4 = 0
             if f1 & 1:
                 f2 = d[pos]; pos += 1
                 if f2 & 1:
                     f3 = d[pos]; pos += 1
                     if f3 & 1:
-                        pos += 1
+                        f4 = d[pos]; pos += 1
             has_tile = (f1 >> 1) & 1
             has_wall = (f1 >> 2) & 1
             liquid = (f1 >> 3) & 3
@@ -179,12 +195,12 @@ def load(path: str) -> World:
                     tid = d[pos]; pos += 1
                 if tid <= max_imp and important[tid]:
                     pos += 4                     # frame u, v
-                if (f3 >> 3) & 1:
-                    pos += 1                     # tile paint
+                if f3 & 0x08:
+                    paint = d[pos]; pos += 1     # tile paint
             if has_wall:
                 wid = d[pos]; pos += 1
-                if (f3 >> 4) & 1:
-                    pos += 1                     # wall paint
+                if f3 & 0x10:
+                    wall_paint = d[pos]; pos += 1
             # 1..3 = water / lava / honey, and bit 23 upgrades honey to shimmer. The .map liquid
             # palette keeps the same four slots in that order, so `lkind` is the palette offset.
             shimmer = bool((f3 >> 7) & 1)
@@ -205,6 +221,13 @@ def load(path: str) -> World:
 
             tiles[x, col:col + mult] = tid
             walls[x, col:col + mult] = wid
+            paints[x, col:col + mult] = paint
+            wall_paints[x, col:col + mult] = wall_paint
+            if f4:
+                invisible_block[x, col:col + mult] = bool(f4 & 0x02)
+                invisible_wall[x, col:col + mult] = bool(f4 & 0x04)
+                fullbright_block[x, col:col + mult] = bool(f4 & 0x08)
+                fullbright_wall[x, col:col + mult] = bool(f4 & 0x10)
             if lamount:
                 liquids[x, col:col + mult] = lamount
                 liquid_kinds[x, col:col + mult] = lkind
@@ -216,7 +239,11 @@ def load(path: str) -> World:
     return World(name=name, world_id=world_id, width=width, height=height,
                  surface=float(surface), rock_layer=float(rock),
                  tiles=tiles, walls=walls, guid_bytes=guid_bytes,
-                 liquids=liquids, liquid_kinds=liquid_kinds)
+                 liquids=liquids, liquid_kinds=liquid_kinds, paints=paints,
+                 wall_paints=wall_paints, invisible_block=invisible_block,
+                 invisible_wall=invisible_wall,
+                 fullbright_block=fullbright_block,
+                 fullbright_wall=fullbright_wall)
 
 
 # --------------------------------------------------------------------------- metadata

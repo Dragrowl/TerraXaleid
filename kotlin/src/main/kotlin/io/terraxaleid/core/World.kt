@@ -22,12 +22,22 @@ class World(
     val walls: ShortArray,
     val liquidAmounts: ByteArray = ByteArray(tiles.size),
     val liquidKinds: ByteArray = ByteArray(tiles.size),
+    /**
+     * Echo Coating. `WorldFile.LoadWorldTiles` sets these from the 4th tile-flag byte
+     * (`0x02` block, `0x04` wall), and `MapHelper.GetTileType` bails out with `baseType = 0`
+     * when `invisibleBlock()` is true - so the map must treat those cells as empty and fall
+     * through to the wall / depth background instead of drawing the block.
+     */
+    val invisibleBlock: BooleanArray = BooleanArray(tiles.size),
+    val invisibleWall: BooleanArray = BooleanArray(tiles.size),
 ) {
     init {
         require(tiles.size == width * height) { "tile array is ${tiles.size}, expected ${width * height}" }
         require(walls.size == width * height) { "wall array is ${walls.size}, expected ${width * height}" }
         require(liquidAmounts.size == tiles.size) { "liquid array is ${liquidAmounts.size}, expected ${tiles.size}" }
         require(liquidKinds.size == tiles.size) { "liquid kind array is ${liquidKinds.size}, expected ${tiles.size}" }
+        require(invisibleBlock.size == tiles.size) { "invisible block array is ${invisibleBlock.size}, expected ${tiles.size}" }
+        require(invisibleWall.size == tiles.size) { "invisible wall array is ${invisibleWall.size}, expected ${tiles.size}" }
     }
 
     val cellCount: Int get() = width * height

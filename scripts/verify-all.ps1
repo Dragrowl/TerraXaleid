@@ -84,10 +84,12 @@ Invoke-Step 'map rle' {
     }
     if (-not $map) {
         Write-Host '  (skipped: no sample .map)'
-        exit 0
+        return
     }
     & python (Join-Path $PSScriptRoot 'verify-map-rle.py') $map.FullName --quiet
-    exit $LASTEXITCODE
+    # `exit` inside an Invoke-Step scriptblock is caught as a terminating error and turns a
+    # passing step into a phantom FAIL; surface a real non-zero code as a throw instead.
+    if ($LASTEXITCODE -ne 0) { throw "verify-map-rle.py exited $LASTEXITCODE" }
 }
 
 Write-Host ''
@@ -102,4 +104,3 @@ if ($failed.Count -gt 0) {
 
 Write-Host 'RESULT: PASS' -ForegroundColor Green
 exit 0
-
