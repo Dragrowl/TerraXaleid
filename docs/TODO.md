@@ -68,11 +68,12 @@
 
 ## P1 · 这次两个包都起不来的直接原因
 
-### 3. 没有「装出来的包能不能启动」的检查
+### 3. 没有「装出来的包能不能启动」的检查 —— **已做**
 - 现状：`scripts/verify-all.ps1` 只跑三端 L1 selftest（Python / C# / Kotlin），全部 PASS 也可能发出去打不开的包 —— 这次就是这样。
-- 要加：`scripts/smoke-windows.ps1`
-  - 解压 `singlefile.exe` 到临时目录 → 启动 → 等 `%LOCALAPPDATA%\TerraXaleid\engine-*` 出现 → 调 `engine_cli.py list` 断言世界数 > 0 → 杀进程 → 退出码非 0 即 FAIL。
-  - 对 setup 版同理，跑静默安装后检查。
+- 已完成：`scripts/smoke-windows.ps1`（2026-12-15）
+  - 单文件：把 exe 复制到隔离临时目录 → 启动 → 等 `%LOCALAPPDATA%\TerraXaleid\engine-<FileVersion>` 出现（先备份并移走已有缓存）→ 跑内置 `python.exe -c "import numpy"` → `engine_cli.py list <空目录>` 断言 `{"ok":true,"count":0,"worlds":[]}` → 杀进程 → 恢复缓存。
+  - 安装版：`-SetupExe` 指定 setup，临时目录 `/VERYSILENT /CURRENTUSER /DIR=…` 安装 → 校验 `engine\engine_cli.py` 同样跑一遍 → `unins000.exe /VERYSILENT` 卸载。
+  - 发现并修复：`dist\TerraXaleid-0.1.1-Patch.1-win-x64-setup.exe` 原 91,268,100 B 是损坏的（Inno 报 "setup files are corrupted"），用 ISCC 重新编译为 93,518,034 B 并替换了 GitHub Release `v0.1.1-patch.1` 的对应资产（asset id 881466486）。
 - 成本：约 1 小时，收益是同类事故不会再发布出去。
 
 ### 4. 构建依赖本机一份 79 MB 的引擎目录
