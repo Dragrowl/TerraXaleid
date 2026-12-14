@@ -41,6 +41,7 @@ fun main(args: Array<String>) {
     string7()
     difficultyTable()
     roundTripSynthetic()
+    roundTripHighByte()
     revealOverwritesEverything()
     echoCoating()
     importantFrameSkip()
@@ -195,6 +196,23 @@ private fun roundTripSynthetic() {
     check(badBands == 0, "background bands stay inside the band range")
     check(back.lights.contentEquals(lights), "lights round-trip")
     check(back.colors.all { it.toInt() == 0 }, "RLE body carries no color channel")
+}
+
+private fun roundTripHighByte() {
+    // Real worlds have tile/wall palette indices above 255. The high byte is carried by a
+    // flag bit; losing it silently maps a tile onto a different one (445 becomes 189).
+    val header = syntheticHeader(SYNTHETIC_SIZE, SYNTHETIC_SIZE, 260, 4)
+    val total = SYNTHETIC_SIZE * SYNTHETIC_SIZE
+    val types = ShortArray(total) { (255 + (it % 5)).toShort() }   // 255..259
+    val lights = ByteArray(total) { 255.toByte() }
+    val colors = ByteArray(total)
+    val image = MapFile.write(header, MapData(header, types, lights, colors))
+    val back = MapFile.read(image)
+    var lost = 0
+    for (k in types.indices) {
+        if ((types[k].toInt() and 0xFFFF) != (back.types[k].toInt() and 0xFFFF)) lost++
+    }
+    check(lost == 0, "types above 255 keep their high byte ($lost cells lost)")
 }
 
 private fun revealOverwritesEverything() {

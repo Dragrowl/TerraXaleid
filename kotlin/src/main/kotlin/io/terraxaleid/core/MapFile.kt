@@ -194,11 +194,11 @@ object MapFile {
             if (t <= 0) return intArrayOf(SEG_UNEXPLORED, -1, 0, 0)
             if (t < wallBase) {
                 val v = t - tileBase
-                return intArrayOf(SEG_TILE, v and 0xFF, if (v > 255) 1 else 0, 0)
+                return intArrayOf(SEG_TILE, v, if (v > 255) 1 else 0, 0)
             }
             if (t < liquidBase) {
                 val v = t - wallBase
-                return intArrayOf(SEG_WALL, v and 0xFF, if (v > 255) 1 else 0, 0)
+                return intArrayOf(SEG_WALL, v, if (v > 255) 1 else 0, 0)
             }
             if (t < skyBase) {
                 val v = t - liquidBase
