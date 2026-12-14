@@ -56,7 +56,7 @@ Tile colours follow the real priority of `Terraria.Map.MapHelper.CreateMapTile`:
 
 ```
 1) Copy the APK from Releases (or `TerraXaleid-<version>.apk` under dist\) to the phone and install it (allow unknown sources)
-2) First launch: grant "All files access" (Android 11+ sends you to system settings)
+2) First launch: the recommended path is Shizuku in step 3 (direct read/write of the game folder). Without Shizuku, copy the saves into Download/TerrariaSaves/ or Documents/TerrariaSaves/ and grant "All files access" when the app asks (Android 11+ needs the system settings switch) so it can read/write those portable copies; that permission cannot reach the game's own Android/data.
 3) Install and start [Shizuku](https://github.com/RikkaApps/Shizuku/releases/latest) (root or wireless debugging), then tap "授权 Shizuku" → "始终允许"
 4) A "游戏目录 (Shizuku)" root appears → tick worlds → tick characters → reveal
 ```

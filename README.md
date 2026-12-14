@@ -56,7 +56,7 @@ TerraXaleid 读 Terraria 的世界存档 `.wld`，算出每一格在地图上应
 
 ```
 1) 把 Releases 里的 APK 传到手机，允许「未知来源」后安装
-2) 首次启动：按提示授予「所有文件访问权限」（Android 11+ 要手动去系统设置里打开）
+2) 首次启动：推荐直接走第 3 步的 Shizuku（直读游戏目录）。没有 Shizuku 时可把存档复制到 Download/TerrariaSaves/ 或 Documents/TerrariaSaves/，并在 App 里按提示授予「所有文件访问权限」（Android 11+ 要手动去系统设置里打开）来读写这些便携副本——这个权限读不到游戏自己的 Android/data。
 3) 安装并启动 [Shizuku](https://github.com/RikkaApps/Shizuku/releases/latest)（root 或无线调试均可），回到 App 点「授权 Shizuku」→ 选「始终允许」
 4) 世界列表出现「游戏目录 (Shizuku)」→ 勾选世界 → 勾选角色 → 点亮所选
 ```

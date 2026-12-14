@@ -2,9 +2,8 @@
 <resources>
     <string name="app_name">TerraXaleid</string>
     <string name="screen_title">Terraria マップ</string>
-    <string name="perm_title">「すべてのファイルへのアクセス」が必要です</string>
-    <string name="perm_body">このツールはセーブデータのみを扱います。Worlds/*.wld を読み、Players/キャラ/&lt;世界&gt;.map を書き換えます。
-Android 11 以降、ゲームの Android/data にアクセスするには「すべてのファイルへのアクセス」権限が必要です。</string>
+    <string name="perm_title">ポータブルフォルダには「すべてのファイルへのアクセス」権限が必要</string>
+    <string name="perm_body">このツールはセーブデータのみを扱います。Worlds/*.wld を読み、Players/キャラ/&lt;世界&gt;.map を書き換えます。\nAndroid 11 以降、/sdcard/Download/TerrariaSaves や Documents/TerrariaSaves などポータブルフォルダのコピーを読むには「すべてのファイルへのアクセス」権限が必要です。ゲームのフォルダを直接読むには Shizuku を使ってください。</string>
     <string name="perm_button">権限を許可</string>
     <string name="perm_granted">アクセス権を取得しました</string>
     <string name="perm_check_again">許可したので再確認</string>

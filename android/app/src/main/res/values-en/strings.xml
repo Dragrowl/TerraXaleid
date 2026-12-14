@@ -2,9 +2,8 @@
 <resources>
     <string name="app_name">TerraXaleid</string>
     <string name="screen_title">Terraria maps</string>
-    <string name="perm_title">All-files access is required</string>
-    <string name="perm_body">This tool only touches save files: it reads Worlds/*.wld and rewrites Players/&lt;character&gt;/&lt;world&gt;.map.
-Since Android 11, reaching the game\'s Android/data folder requires the \"All files access\" permission.</string>
+    <string name="perm_title">Portable folders need all-files access</string>
+    <string name="perm_body">This tool only touches save files: it reads Worlds/*.wld and rewrites Players/&lt;character&gt;/&lt;world&gt;.map.\nSince Android 11, reading save copies in portable folders such as /sdcard/Download/TerrariaSaves and Documents/TerrariaSaves requires the \"All files access\" permission. To read the game folder directly, use Shizuku.</string>
     <string name="perm_button">Grant access</string>
     <string name="perm_granted">Access granted</string>
     <string name="perm_check_again">I granted it, check again</string>

@@ -2,8 +2,8 @@
 <resources>
     <string name="app_name">TerraXaleid</string>
     <string name="screen_title">Terraria 地圖</string>
-    <string name="perm_title">需要「管理全部檔案訪問權限」</string>
-    <string name="perm_body">本工具只改存檔檔案：讀取 Worlds/*.wld，重寫 Players/角色/世界.map。\nAndroid 11 起，訪問游戲的 Android/data 目錄必須授予「所有檔案訪問權限」。</string>
+    <string name="perm_title">便攜目錄需要「所有檔案訪問權限」</string>
+    <string name="perm_body">本工具只改存檔檔案：讀取 Worlds/*.wld，重寫 Players/角色/世界.map。\nAndroid 11 起，讀取 /sdcard/Download/TerrariaSaves、Documents/TerrariaSaves 等便攜目錄裡的存檔副本需要「所有檔案訪問權限」；直讀遊戲目錄請用 Shizuku。</string>
     <string name="perm_button">去授權</string>
     <string name="perm_granted">已獲得訪問權限</string>
     <string name="perm_check_again">我已授權，重新檢查</string>
