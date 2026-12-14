@@ -81,7 +81,8 @@ Android 11 以降、一般アプリは他のアプリの Android/data を一覧�
     <string name="shizuku_banner_title">ゲームフォルダを直接読めます</string>
     <string name="restore_title">バックアップと復元</string>
     <string name="restore_hint">上書き前に必ずバックアップを作ります（.map.bak、古いものは .bak.1、.bak.2）。複数選択して復元、バックアップのみ削除、またはマップを削除して完全未探索の状態に戻せます。</string>
-    <string name="restore_chip_backups">バックアップ %1$d 件</string>
+<string name="restore_chip_backups">バックアップ %1$d 件</string>
+<string name="restore_chip_map_size">マップ %1$s</string>
     <string name="restore_newest">最新のバックアップ %1$s · %2$s</string>
     <string name="restore_selected">%1$d 件選択</string>
     <string name="restore_action">選択したバックアップを復元</string>

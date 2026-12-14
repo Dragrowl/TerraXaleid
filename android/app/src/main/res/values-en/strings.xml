@@ -81,7 +81,8 @@ Since Android 11 a normal app cannot list another app\'s Android/data folder - n
     <string name="shizuku_banner_title">The game folder can be read directly</string>
     <string name="restore_title">Backups and restore</string>
     <string name="restore_hint">Every map gets a backup before it is overwritten (.map.bak, older ones numbered .bak.1, .bak.2). Select several to restore, delete only the backups, or delete a map so the game regenerates it fully unexplored.</string>
-    <string name="restore_chip_backups">%1$d backups</string>
+<string name="restore_chip_backups">%1$d backups</string>
+<string name="restore_chip_map_size">Map %1$s</string>
     <string name="restore_newest">Newest backup %1$s · %2$s</string>
     <string name="restore_selected">%1$d selected</string>
     <string name="restore_action">Restore selected backups</string>

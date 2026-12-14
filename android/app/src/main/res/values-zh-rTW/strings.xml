@@ -74,7 +74,8 @@
     <string name="shizuku_banner_title">可以直接讀取游戲目錄</string>
     <string name="restore_title">恢復與備份</string>
     <string name="restore_hint">每張地圖在覆蓋前都會留一份備份（.map.bak，被保留的舊備份依次編號 .bak.1、.bak.2）。可以多選後恢復、只刪備份，或把地圖刪成完全未探索的全黑狀態。</string>
-    <string name="restore_chip_backups">%1$d 份備份</string>
+<string name="restore_chip_backups">%1$d 份備份</string>
+<string name="restore_chip_map_size">地圖 %1$s</string>
     <string name="restore_newest">最新備份 %1$s · %2$s</string>
     <string name="restore_selected">已選 %1$d 項</string>
     <string name="restore_action">恢復所選備份</string>

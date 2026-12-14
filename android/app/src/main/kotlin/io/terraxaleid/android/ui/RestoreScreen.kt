@@ -209,7 +209,15 @@ fun RestoreScreen(
                                 )
                                 AssistChip(
                                     onClick = {},
-                                    label = { Text(Backups.sizeLabel(row.mapSize), maxLines = 1) },
+                                    label = {
+                                        Text(
+                                            text = stringResource(
+                                                R.string.restore_chip_map_size,
+                                                Backups.sizeLabel(row.mapSize),
+                                            ),
+                                            maxLines = 1,
+                                        )
+                                    },
                                 )
                             }
                             row.newest?.let { newest ->

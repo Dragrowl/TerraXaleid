@@ -15,8 +15,31 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $android = Join-Path $root 'android'
-$gradle = '<local-path>
-$env:JAVA_HOME = '<local-path> Files\Java\jdk-21'
+# The absolute paths that used to live here were scrubbed before publishing, so resolve them at
+# run time: local.properties holds machine-local values and never leaves the machine.
+function Resolve-Gradle([string]$AndroidDir) {
+    $props = Join-Path $AndroidDir 'local.properties'
+    if (Test-Path $props) {
+        $line = Get-Content $props | Where-Object { $_ -match '^\s*gradle\.bin\s*=' } | Select-Object -First 1
+        if ($line) {
+            $p = ($line -split '=', 2)[1].Trim()
+            if (Test-Path $p) { return $p }
+        }
+    }
+    if ($env:GRADLE_BIN -and (Test-Path $env:GRADLE_BIN)) { return $env:GRADLE_BIN }
+    $cmd = Get-Command gradle -ErrorAction SilentlyContinue
+    if ($cmd) { return $cmd.Source }
+    throw "找不到 gradle：把它的完整路径写进 android\local.properties 的 gradle.bin=...，或设置 GRADLE_BIN。"
+}
+
+$gradle = Resolve-Gradle $android
+
+if (-not $env:JAVA_HOME -or -not (Test-Path $env:JAVA_HOME)) {
+    $jdk = Get-ChildItem 'C:\Program Files\Microsoft\jdk-21*', 'C:\Program Files\Java\jdk-21*' -Directory -ErrorAction SilentlyContinue |
+        Select-Object -First 1
+    if (-not $jdk) { throw "找不到 JDK 21：设置 JAVA_HOME。" }
+    $env:JAVA_HOME = $jdk.FullName
+}
 
 $buildFile = Join-Path $android 'app\build.gradle.kts'
 $versionName = (Select-String -Path $buildFile -Pattern 'versionName\s*=\s*"([^"]+)"').Matches[0].Groups[1].Value
