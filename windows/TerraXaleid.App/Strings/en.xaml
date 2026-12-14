@@ -1,4 +1,4 @@
-﻿<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
@@ -43,9 +43,10 @@
     <sys:String x:Key="Worlds.MoonLord">Moon Lord defeated</sys:String>
     <sys:String x:Key="Worlds.HardMode">Hardmode</sys:String>
     <sys:String x:Key="Worlds.PreHardMode">Pre-hardmode</sys:String>
-    <sys:String x:Key="Chars.NoMap">No map yet</sys:String>
+    <sys:String x:Key="Chars.NoMap">Not revealed</sys:String>
     <sys:String x:Key="Backups.Latest">Latest</sys:String>
-    <sys:String x:Key="Chars.WithMap">Revealed map · {0}</sys:String>
+    <sys:String x:Key="Chars.WithMap">Revealed · {0}</sys:String>
+    <sys:String x:Key="Chars.CorruptMap">Revealed · damaged</sys:String>
     <sys:String x:Key="Chars.Written">Revealed {0} character(s)</sys:String>
     <sys:String x:Key="Chars.WrittenFailed">Revealed {0}, failed {1}</sys:String>
     <sys:String x:Key="Settings.Variant.Standard">Standard dark</sys:String>
@@ -59,7 +60,7 @@
     <sys:String x:Key="Worlds.NoMatch">No matching worlds · try another keyword</sys:String>
     <sys:String x:Key="Chars.Selected">{0} character(s) selected</sys:String>
     <sys:String x:Key="Worlds.BatchHint">Reveal {0} worlds · press Ctrl+B</sys:String>
-    <sys:String x:Key="Worlds.NoMaps">No maps</sys:String>
+    <sys:String x:Key="Worlds.NoMaps">Not revealed</sys:String>
     <sys:String x:Key="Worlds.Maps">{0} character(s)</sys:String>
     <sys:String x:Key="Worlds.Menu.Open">Open and reveal…</sys:String>
     <sys:String x:Key="Worlds.Menu.Tick">Add / remove from batch</sys:String>

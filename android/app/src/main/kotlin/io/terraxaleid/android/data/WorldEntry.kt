@@ -6,6 +6,7 @@ import io.terraxaleid.core.PlayerMaps
 import io.terraxaleid.core.TerrariaFormatException
 import io.terraxaleid.core.WorldFile
 import io.terraxaleid.core.WorldMeta
+import io.terraxaleid.core.MapHeader
 import java.io.File
 import java.io.RandomAccessFile
 
@@ -34,7 +35,20 @@ data class CharacterEntry(
     val mapFile: File,
 ) {
     val hasMap: Boolean get() = mapFile.isFile
+
+    /** A real revealed map, a damaged leftover, or nothing yet. */
+    fun mapState(): MapState {
+        if (!mapFile.isFile) return MapState.None
+        return try {
+            MapHeader.parse(mapFile.readBytes())
+            MapState.Valid
+        } catch (e: Exception) {
+            MapState.Corrupt
+        }
+    }
 }
+
+enum class MapState { None, Valid, Corrupt }
 
 object WorldScanner {
 

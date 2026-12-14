@@ -1,4 +1,4 @@
-﻿// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: GPL-3.0-or-later
 
 using System;
 using System.ComponentModel;
@@ -605,13 +605,29 @@ public partial class MainWindow : Window
             {
                 string character = Path.GetFileNameWithoutExtension(plr);
                 string map = Path.Combine(_folder.PlayersDir, character, world.MapGuid + ".map");
-                // 小到不可能是真地图（几十字节）与空文件一样处理，否则会被当成模板，
-                // 而引擎解析失败后又会报“没有模板”，两边说法打架。
-                bool exists = File.Exists(map) && new FileInfo(map).Length >= 283;
-                string state = exists
-                    ? string.Format(Str("Chars.WithMap"), SizeLabel(new FileInfo(map).Length))
-                    : Str("Chars.NoMap");
-                rows.Add(new CharacterRow(character, state, world.MapGuid + ".map", exists ? map : null));
+                // 空文件 / 几十字节的残档与「没点亮」同样看待；能解析出头部才算真地图，
+                // 解析失败的已有文件显示「损坏」，也不能被当成模板（否则引擎报“没有模板”，两边说法打架）。
+                bool usable = false;
+                string state;
+                if (!File.Exists(map))
+                {
+                    state = Str("Chars.NoMap");
+                }
+                else
+                {
+                    try
+                    {
+                        byte[] bytes = File.ReadAllBytes(map);
+                        MapHeader.Parse(bytes, out _);
+                        usable = true;
+                        state = string.Format(Str("Chars.WithMap"), SizeLabel(bytes.Length));
+                    }
+                    catch (Exception)
+                    {
+                        state = Str("Chars.CorruptMap");
+                    }
+                }
+                rows.Add(new CharacterRow(character, state, world.MapGuid + ".map", usable ? map : null));
             }
         }
 

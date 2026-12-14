@@ -50,7 +50,9 @@
     <string name="chars_title">选择角色</string>
     <string name="chars_hint">地图按「世界 × 角色」分开存放，默认全部点亮。</string>
     <string name="chars_confirm">点亮 %1$d 个角色</string>
-    <string name="chars_new_map">将新建</string>
+    <string name="chars_no_map">未点亮</string>
+    <string name="chars_with_map">已点亮 · %1$s</string>
+    <string name="chars_corrupt_map">已点亮 · 损坏</string>
     <string name="run_title">正在点亮</string>
     <string name="done_title">完成</string>
     <string name="done_undo">撤销本次</string>
@@ -74,8 +76,8 @@
     <string name="shizuku_banner_title">可以直接读取游戏目录</string>
     <string name="restore_title">恢复与备份</string>
     <string name="restore_hint">每张地图在覆盖前都会留一份备份（.map.bak，被保留的旧备份依次编号 .bak.1、.bak.2）。可以多选后恢复、只删备份，或把地图删成完全未探索的全黑状态。</string>
-<string name="restore_chip_backups">%1$d 份备份</string>
-<string name="restore_chip_map_size">地图 %1$s</string>
+    <string name="restore_chip_backups">%1$d 份备份</string>
+    <string name="restore_chip_map_size">地图 %1$s</string>
     <string name="restore_newest">最新备份 %1$s · %2$s</string>
     <string name="restore_selected">已选 %1$d 项</string>
     <string name="restore_action">恢复所选备份</string>

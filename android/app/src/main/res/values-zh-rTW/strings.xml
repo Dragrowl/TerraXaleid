@@ -3,7 +3,7 @@
     <string name="app_name">TerraXaleid</string>
     <string name="screen_title">Terraria 地圖</string>
     <string name="perm_title">便攜目錄需要「所有檔案訪問權限」</string>
-    <string name="perm_body">本工具只改存檔檔案：讀取 Worlds/*.wld，重寫 Players/角色/世界.map。\nAndroid 11 起，讀取 /sdcard/Download/TerrariaSaves、Documents/TerrariaSaves 等便攜目錄裡的存檔副本需要「所有檔案訪問權限」；直讀遊戲目錄請用 Shizuku。</string>
+    <string name="perm_body">本工具只改存檔檔案：讀取 Worlds/*.wld，重寫 Players/角色/世界.map。\nAndroid 11 起，讀取 /sdcard/Download/TerrariaSaves、Documents/TerrariaSaves 等便攜目錄裡的存檔副本需要「所有檔案訪問權限」；直讀游戲目錄請用 Shizuku。</string>
     <string name="perm_button">去授權</string>
     <string name="perm_granted">已獲得訪問權限</string>
     <string name="perm_check_again">我已授權，重新檢查</string>
@@ -35,7 +35,7 @@
     <string name="update_latest">已是最新版本 %1$s</string>
     <string name="update_newer">發現新版本 %1$s</string>
     <string name="update_failed">檢查更新失敗：%1$s</string>
-    <string name="update_no_release">還沒有發佈版</string>
+    <string name="update_no_release">還沒有發布版</string>
     <string name="behavior_title">行為</string>
     <string name="behavior_exit_title">退回桌面時結束進程</string>
     <string name="worlds_title">選擇世界</string>
@@ -50,7 +50,9 @@
     <string name="chars_title">選擇角色</string>
     <string name="chars_hint">地圖按「世界 × 角色」分開存放，預設全部點亮。</string>
     <string name="chars_confirm">點亮 %1$d 個角色</string>
-    <string name="chars_new_map">將新建</string>
+    <string name="chars_no_map">未點亮</string>
+    <string name="chars_with_map">已點亮 · %1$s</string>
+    <string name="chars_corrupt_map">已點亮 · 損壞</string>
     <string name="run_title">正在點亮</string>
     <string name="done_title">完成</string>
     <string name="done_undo">撤銷本次</string>
@@ -74,8 +76,8 @@
     <string name="shizuku_banner_title">可以直接讀取游戲目錄</string>
     <string name="restore_title">恢復與備份</string>
     <string name="restore_hint">每張地圖在覆蓋前都會留一份備份（.map.bak，被保留的舊備份依次編號 .bak.1、.bak.2）。可以多選後恢復、只刪備份，或把地圖刪成完全未探索的全黑狀態。</string>
-<string name="restore_chip_backups">%1$d 份備份</string>
-<string name="restore_chip_map_size">地圖 %1$s</string>
+    <string name="restore_chip_backups">%1$d 份備份</string>
+    <string name="restore_chip_map_size">地圖 %1$s</string>
     <string name="restore_newest">最新備份 %1$s · %2$s</string>
     <string name="restore_selected">已選 %1$d 項</string>
     <string name="restore_action">恢復所選備份</string>
@@ -139,8 +141,8 @@
     <string name="shizuku_open">打開 Shizuku</string>
     <string name="shizuku_missing">沒有找到 Shizuku，請確認已安裝</string>
     <string name="done_share">分享</string>
-    <string name="done_export">匯出為 Windows 格式</string>
-    <string name="done_exported">已匯出到 %1$s</string>
+    <string name="done_export">導出為 Windows 格式</string>
+    <string name="done_exported">已導出到 %1$s</string>
     <string name="done_share_failed">無法分享：%1$s</string>
-    <string name="done_share_no_target">這台裝置上沒有可分享的應用</string>
+    <string name="done_share_no_target">這台設備上沒有可分享的應用</string>
 </resources>

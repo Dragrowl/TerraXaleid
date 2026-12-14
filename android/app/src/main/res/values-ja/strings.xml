@@ -2,8 +2,9 @@
 <resources>
     <string name="app_name">TerraXaleid</string>
     <string name="screen_title">Terraria マップ</string>
-    <string name="perm_title">ポータブルフォルダには「すべてのファイルへのアクセス」権限が必要</string>
-    <string name="perm_body">このツールはセーブデータのみを扱います。Worlds/*.wld を読み、Players/キャラ/&lt;世界&gt;.map を書き換えます。\nAndroid 11 以降、/sdcard/Download/TerrariaSaves や Documents/TerrariaSaves などポータブルフォルダのコピーを読むには「すべてのファイルへのアクセス」権限が必要です。ゲームのフォルダを直接読むには Shizuku を使ってください。</string>
+    <string name="perm_title">「すべてのファイルへのアクセス」が必要です</string>
+    <string name="perm_body">このツールはセーブデータのみを扱います。Worlds/*.wld を読み、Players/キャラ/&lt;世界&gt;.map を書き換えます。
+Android 11 以降、ゲームの Android/data にアクセスするには「すべてのファイルへのアクセス」権限が必要です。</string>
     <string name="perm_button">権限を許可</string>
     <string name="perm_granted">アクセス権を取得しました</string>
     <string name="perm_check_again">許可したので再確認</string>
@@ -28,14 +29,14 @@
     <string name="about_bilibili">ビリビリ</string>
     <string name="about_link_failed">このリンクを開けるアプリがありません</string>
     <string name="update_title">更新</string>
-    <string name="update_subtitle">GitHub Releases から最新版を取得します（リクエストは 1 回だけ）。</string>
-    <string name="update_check">更新を確認</string>
-    <string name="update_checking">確認中…</string>
-    <string name="update_open">リリースを開く</string>
-    <string name="update_latest">最新版です（%1$s）</string>
-    <string name="update_newer">新しいリリース %1$s</string>
-    <string name="update_failed">更新の確認に失敗しました：%1$s</string>
-    <string name="update_no_release">まだリリースがありません</string>
+    <string name="update_subtitle">从 GitHub Releases 读取最新版本，只发一次请求。</string>
+    <string name="update_check">检查更新</string>
+    <string name="update_checking">检查中…</string>
+    <string name="update_open">前往更新</string>
+    <string name="update_latest">已是最新版本 %1$s</string>
+    <string name="update_newer">发现新版本 %1$s</string>
+    <string name="update_failed">检查更新失败：%1$s</string>
+    <string name="update_no_release">还没有发布版</string>
     <string name="behavior_title">動作</string>
     <string name="behavior_exit_title">ホームに戻ったらプロセスを終了</string>
     <string name="worlds_title">ワールドを選択</string>
@@ -56,7 +57,9 @@ Android 11 以降、一般アプリは他のアプリの Android/data を一覧�
     <string name="chars_title">キャラクターを選択</string>
     <string name="chars_hint">マップは「ワールド × キャラクター」ごとに保存されます。既定ではすべて明らかにします。</string>
     <string name="chars_confirm">%1$d 体を明らかにする</string>
-    <string name="chars_new_map">新規作成</string>
+    <string name="chars_no_map">未点灯</string>
+    <string name="chars_with_map">点灯済み · %1$s</string>
+    <string name="chars_corrupt_map">点灯済み · 破損</string>
     <string name="run_title">処理中</string>
     <string name="done_title">完了</string>
     <string name="done_undo">今回を元に戻す</string>
@@ -80,8 +83,8 @@ Android 11 以降、一般アプリは他のアプリの Android/data を一覧�
     <string name="shizuku_banner_title">ゲームフォルダを直接読めます</string>
     <string name="restore_title">バックアップと復元</string>
     <string name="restore_hint">上書き前に必ずバックアップを作ります（.map.bak、古いものは .bak.1、.bak.2）。複数選択して復元、バックアップのみ削除、またはマップを削除して完全未探索の状態に戻せます。</string>
-<string name="restore_chip_backups">バックアップ %1$d 件</string>
-<string name="restore_chip_map_size">マップ %1$s</string>
+    <string name="restore_chip_backups">バックアップ %1$d 件</string>
+    <string name="restore_chip_map_size">地图 %1$s</string>
     <string name="restore_newest">最新のバックアップ %1$s · %2$s</string>
     <string name="restore_selected">%1$d 件選択</string>
     <string name="restore_action">選択したバックアップを復元</string>
@@ -144,9 +147,9 @@ Android 11 以降、一般アプリは他のアプリの Android/data を一覧�
     <string name="worlds_search_none">一致するワールドがありません</string>
     <string name="shizuku_open">Shizuku を開く</string>
     <string name="shizuku_missing">Shizuku が見つかりません</string>
-    <string name="done_share">共有</string>
-    <string name="done_export">Windows 形式で書き出す</string>
-    <string name="done_exported">%1$s に書き出しました</string>
-    <string name="done_share_failed">共有できません：%1$s</string>
-    <string name="done_share_no_target">この端末には共有先のアプリがありません</string>
+    <string name="done_share">分享</string>
+    <string name="done_export">导出为 Windows 格式</string>
+    <string name="done_exported">已导出到 %1$s</string>
+    <string name="done_share_failed">无法分享：%1$s</string>
+    <string name="done_share_no_target">这台设备上没有可分享的应用</string>
 </resources>

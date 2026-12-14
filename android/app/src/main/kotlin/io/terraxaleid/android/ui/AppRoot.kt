@@ -118,6 +118,7 @@ import io.terraxaleid.android.data.CharacterEntry
 import io.terraxaleid.android.data.ItemResult
 import io.terraxaleid.android.data.ItemStatus
 import io.terraxaleid.android.data.MapBackupRow
+import io.terraxaleid.android.data.MapState
 import io.terraxaleid.android.data.RevealJob
 import io.terraxaleid.android.data.RevealOutcome
 import io.terraxaleid.android.data.SaveRoot
@@ -1100,9 +1101,20 @@ private fun CharactersScreen(
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(character.name, style = MaterialTheme.typography.titleMedium)
+                            val mapState = remember(
+                                character.mapFile.path,
+                                character.mapFile.length(),
+                                character.mapFile.lastModified(),
+                            ) { character.mapState() }
                             Text(
-                                text = if (character.hasMap) character.mapFile.name
-                                else stringResource(R.string.chars_new_map),
+                                text = when (mapState) {
+                                    MapState.None -> stringResource(R.string.chars_no_map)
+                                    MapState.Corrupt -> stringResource(R.string.chars_corrupt_map)
+                                    MapState.Valid -> stringResource(
+                                        R.string.chars_with_map,
+                                        Backups.sizeLabel(character.mapFile.length()),
+                                    )
+                                },
                                 style = MaterialTheme.typography.labelSmall,
                             )
                         }

@@ -2,8 +2,9 @@
 <resources>
     <string name="app_name">TerraXaleid</string>
     <string name="screen_title">Terraria maps</string>
-    <string name="perm_title">Portable folders need all-files access</string>
-    <string name="perm_body">This tool only touches save files: it reads Worlds/*.wld and rewrites Players/&lt;character&gt;/&lt;world&gt;.map.\nSince Android 11, reading save copies in portable folders such as /sdcard/Download/TerrariaSaves and Documents/TerrariaSaves requires the \"All files access\" permission. To read the game folder directly, use Shizuku.</string>
+    <string name="perm_title">All-files access is required</string>
+    <string name="perm_body">This tool only touches save files: it reads Worlds/*.wld and rewrites Players/&lt;character&gt;/&lt;world&gt;.map.
+Since Android 11, reaching the game\'s Android/data folder requires the \"All files access\" permission.</string>
     <string name="perm_button">Grant access</string>
     <string name="perm_granted">Access granted</string>
     <string name="perm_check_again">I granted it, check again</string>
@@ -27,15 +28,15 @@
     <string name="about_github">GitHub</string>
     <string name="about_bilibili">Bilibili</string>
     <string name="about_link_failed">No app can open this link</string>
-    <string name="update_title">Updates</string>
-    <string name="update_subtitle">Reads the newest release from GitHub; a single request.</string>
-    <string name="update_check">Check for updates</string>
-    <string name="update_checking">Checking…</string>
-    <string name="update_open">Open release</string>
-    <string name="update_latest">Up to date (%1$s)</string>
-    <string name="update_newer">New release %1$s</string>
-    <string name="update_failed">Update check failed: %1$s</string>
-    <string name="update_no_release">No release published yet</string>
+    <string name="update_title">更新</string>
+    <string name="update_subtitle">从 GitHub Releases 读取最新版本，只发一次请求。</string>
+    <string name="update_check">检查更新</string>
+    <string name="update_checking">检查中…</string>
+    <string name="update_open">前往更新</string>
+    <string name="update_latest">已是最新版本 %1$s</string>
+    <string name="update_newer">发现新版本 %1$s</string>
+    <string name="update_failed">检查更新失败：%1$s</string>
+    <string name="update_no_release">还没有发布版</string>
     <string name="behavior_title">Behaviour</string>
     <string name="behavior_exit_title">End the process when leaving for the home screen</string>
     <string name="worlds_title">Choose a world</string>
@@ -56,7 +57,9 @@ Since Android 11 a normal app cannot list another app\'s Android/data folder - n
     <string name="chars_title">Choose a character</string>
     <string name="chars_hint">Maps are stored per world and character; everything is revealed by default.</string>
     <string name="chars_confirm">Reveal %1$d characters</string>
-    <string name="chars_new_map">Will be created</string>
+    <string name="chars_no_map">Not revealed</string>
+    <string name="chars_with_map">Revealed · %1$s</string>
+    <string name="chars_corrupt_map">Revealed · damaged</string>
     <string name="run_title">Revealing</string>
     <string name="done_title">Done</string>
     <string name="done_undo">Undo this run</string>
@@ -80,8 +83,8 @@ Since Android 11 a normal app cannot list another app\'s Android/data folder - n
     <string name="shizuku_banner_title">The game folder can be read directly</string>
     <string name="restore_title">Backups and restore</string>
     <string name="restore_hint">Every map gets a backup before it is overwritten (.map.bak, older ones numbered .bak.1, .bak.2). Select several to restore, delete only the backups, or delete a map so the game regenerates it fully unexplored.</string>
-<string name="restore_chip_backups">%1$d backups</string>
-<string name="restore_chip_map_size">Map %1$s</string>
+    <string name="restore_chip_backups">%1$d backups</string>
+    <string name="restore_chip_map_size">地图 %1$s</string>
     <string name="restore_newest">Newest backup %1$s · %2$s</string>
     <string name="restore_selected">%1$d selected</string>
     <string name="restore_action">Restore selected backups</string>
@@ -144,9 +147,9 @@ Since Android 11 a normal app cannot list another app\'s Android/data folder - n
     <string name="worlds_search_none">No matching worlds</string>
     <string name="shizuku_open">Open Shizuku</string>
     <string name="shizuku_missing">Shizuku is not installed</string>
-    <string name="done_share">Share</string>
-    <string name="done_export">Export for Windows</string>
-    <string name="done_exported">Saved to %1$s</string>
-    <string name="done_share_failed">Couldn\'t share: %1$s</string>
-    <string name="done_share_no_target">No app on this device can receive the file</string>
+    <string name="done_share">分享</string>
+    <string name="done_export">导出为 Windows 格式</string>
+    <string name="done_exported">已导出到 %1$s</string>
+    <string name="done_share_failed">无法分享：%1$s</string>
+    <string name="done_share_no_target">这台设备上没有可分享的应用</string>
 </resources>
