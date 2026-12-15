@@ -3,7 +3,13 @@
 本项目遵循 [SemVer](https://semver.org/lang/zh-CN/)；0.x 阶段不承诺接口稳定。
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
-## 未发布
+## [0.1.2] - 2026-12-15
+
+### 暂不可用
+
+- **双端互相转码分享 `.map` 暂不可用**：PC 与移动端 `.map` 版本头不同（PC 329，移动 33094 / 33097），
+  PC 只读取版本号 ≤329 的文件；目前「导出为 Windows 格式 / 导出为 Android 格式」只是把文件原样复制到
+  另一平台目录并提示存放路径，并不转码，把导出的文件直接放进对端游戏不会加载。转码功能后续版本再做。
 
 ### 新增
 
@@ -14,6 +20,9 @@
 - 单文件版首次启动解压引擎（约 30 秒）时显示提示窗口「正在准备引擎」。
 - Windows 端点亮成功后弹出「完成」弹窗（单角色点亮与批量点亮都有）：逐个列出写回结果，带
   **分享**（弹出资源管理器「另存为」对话框保存 `.map` 副本）、**撤销本次** 与 **关闭** 按钮。
+- 导出到另一平台后会提示目标存放路径：Android 端「导出为 Windows 格式」显示 Windows 路径
+  `C:\Users\<用户>\Documents\My Games\Terraria\Players\<角色>\<世界>.map`；Windows 端
+  「导出为 Android 格式」显示 Android 路径 `/storage/emulated/0/Android/data/com.and.games505.TerrariaPaid/Players/<角色>/<世界>.map`。
 
 ### 修复
 

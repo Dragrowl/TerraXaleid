@@ -367,6 +367,7 @@ private fun MainFlow(
     var restoreBusy by remember { mutableStateOf<String?>(null) }
     var restoreResults by remember { mutableStateOf<List<ItemResult>?>(null) }
     var restoreResultsTitle by remember { mutableStateOf("") }
+    var exportHint by remember { mutableStateOf<String?>(null) }
 
     val root: SaveRoot? = roots.getOrNull(rootIndex)
 
@@ -584,6 +585,10 @@ private fun MainFlow(
             onExport = {
                 try {
                     shareMaps(context, result.targets, context.getString(R.string.done_export))
+                    exportHint = context.getString(
+                        R.string.done_export_windows_hint,
+                        result.targets.map { it.name }.distinct().joinToString("、"),
+                    )
                 } catch (e: Exception) {
                     Toast.makeText(
                         context,
@@ -615,6 +620,10 @@ private fun MainFlow(
 
     restoreResults?.let { items ->
         ItemsDialog(title = restoreResultsTitle, items = items, onClose = { restoreResults = null })
+    }
+
+    exportHint?.let { text ->
+        ExportHintDialog(hint = text, onClose = { exportHint = null })
     }
 }
 

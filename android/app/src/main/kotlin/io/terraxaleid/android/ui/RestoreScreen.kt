@@ -364,3 +364,16 @@ fun ItemsDialog(title: String, items: List<ItemResult>, onClose: () -> Unit) {
         },
     )
 }
+
+/** Tells the user where the exported map has to go on the other platform. */
+@Composable
+fun ExportHintDialog(hint: String, onClose: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(stringResource(R.string.done_export)) },
+        text = { Text(hint) },
+        confirmButton = {
+            TextButton(onClick = onClose) { Text(stringResource(R.string.close)) }
+        },
+    )
+}

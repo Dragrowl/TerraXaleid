@@ -143,6 +143,7 @@
     <string name="done_share">分享</string>
     <string name="done_export">導出為 Windows 格式</string>
     <string name="done_exported">已導出到 %1$s</string>
+    <string name="done_export_windows_hint">已匯出。請把檔案放到 Windows：\nC:\\Users\\&lt;使用者&gt;\\Documents\\My Games\\Terraria\\Players\\&lt;角色&gt;\\%1$s</string>
     <string name="done_share_failed">無法分享：%1$s</string>
     <string name="done_share_no_target">這台設備上沒有可分享的應用</string>
 </resources>

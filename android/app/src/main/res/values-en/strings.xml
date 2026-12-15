@@ -150,6 +150,7 @@ Since Android 11 a normal app cannot list another app\'s Android/data folder - n
     <string name="done_share">分享</string>
     <string name="done_export">导出为 Windows 格式</string>
     <string name="done_exported">已导出到 %1$s</string>
+    <string name="done_export_windows_hint">Exported. Put the file on Windows at:\nC:\\Users\\&lt;user&gt;\\Documents\\My Games\\Terraria\\Players\\&lt;character&gt;\\%1$s</string>
     <string name="done_share_failed">无法分享：%1$s</string>
     <string name="done_share_no_target">这台设备上没有可分享的应用</string>
 </resources>

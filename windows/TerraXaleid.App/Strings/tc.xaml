@@ -86,6 +86,7 @@
     <sys:String x:Key="Worlds.Refreshed">已重新整理 · {0}</sys:String>
     <sys:String x:Key="Chars.Export">匯出為 Android 格式</sys:String>
     <sys:String x:Key="Chars.Exported">已匯出 {0} 個地圖到 {1}</sys:String>
+    <sys:String x:Key="Chars.ExportAndroidHint">匯出完成。請把檔案放到 Android 裝置：/storage/emulated/0/Android/data/com.and.games505.TerrariaPaid/Players/&lt;角色&gt;/{0}</sys:String>
     <sys:String x:Key="Chars.ExportFailed">匯出失敗：{0}</sys:String>
     <sys:String x:Key="App.PreparingTitle">正在準備引擎</sys:String>
     <sys:String x:Key="App.PreparingBody">首次啟動需要解壓執行環境（約 30 秒），請稍候。</sys:String>

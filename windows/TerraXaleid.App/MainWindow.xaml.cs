@@ -578,7 +578,8 @@ public partial class MainWindow : Window
             foreach (WorldRow row in SelectedRows()) row.Selected = false;
             Visibility actions = _lastTargets.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
             UndoButton.Visibility = actions;
-            ExportButton.Visibility = actions;
+            ExportButton.Visibility = Visibility.Visible;
+            ExportButton.IsEnabled = _lastTargets.Count > 0;
             ApplyFilter();
             // ApplyFilter rewrites the status line, so show the batch result last
             if (summary is not null) StatusText.Text = summary;
@@ -680,7 +681,10 @@ public partial class MainWindow : Window
             }
         }
         if (ExportButton is not null)
-            ExportButton.Visibility = canExport ? Visibility.Visible : Visibility.Collapsed;
+        {
+            ExportButton.Visibility = Visibility.Visible;
+            ExportButton.IsEnabled = canExport || _lastTargets.Count > 0;
+        }
     }
 
     // ── backups ───────────────────────────────────────────────────────────────
@@ -858,11 +862,11 @@ public partial class MainWindow : Window
         if (targets.Count == 0) targets.AddRange(_lastTargets);
         if (targets.Count == 0) return;
 
-        ExportTargets(targets, Str("Chars.Export"));
+        ExportTargets(targets, Str("Chars.Export"), showAndroidHint: true);
     }
 
     /// <summary>Save As for one map, folder picker for several; the share button in the done dialog reuses this.</summary>
-    private void ExportTargets(IReadOnlyList<string> targets, string title)
+    private void ExportTargets(IReadOnlyList<string> targets, string title, bool showAndroidHint = false)
     {
         try
         {
@@ -881,6 +885,12 @@ public partial class MainWindow : Window
                 File.Copy(targets[0], dialog.FileName, true);
                 StatusText.Text = string.Format(
                     Str("Chars.Exported"), 1, Path.GetDirectoryName(dialog.FileName) ?? string.Empty);
+                if (showAndroidHint)
+                {
+                    string names = string.Join("、", targets.Select(t => Path.GetFileName(t)).Distinct());
+                    MessageBox.Show(this, string.Format(Str("Chars.ExportAndroidHint"), names), title,
+                        MessageBoxButton.OK, MessageBoxImage.Information);
+                }
                 return;
             }
 
@@ -896,6 +906,12 @@ public partial class MainWindow : Window
             }
 
             StatusText.Text = string.Format(Str("Chars.Exported"), copied, folder.FolderName);
+            if (showAndroidHint)
+            {
+                string names = string.Join("、", targets.Select(t => Path.GetFileName(t)).Distinct());
+                MessageBox.Show(this, string.Format(Str("Chars.ExportAndroidHint"), names), title,
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+            }
         }
         catch (Exception ex)
         {
@@ -934,7 +950,8 @@ public partial class MainWindow : Window
         {
             _lastTargets.Clear();
             UndoButton.Visibility = Visibility.Collapsed;
-            ExportButton.Visibility = Visibility.Collapsed;
+            ExportButton.Visibility = Visibility.Visible;
+            ExportButton.IsEnabled = false;
         }
 
         StatusText.Text = string.Format(Str("Chars.Undone"), restored);
@@ -1536,7 +1553,8 @@ public partial class MainWindow : Window
         _picked.Clear();
         ShowCharacters(current);
         UndoButton.Visibility = _lastTargets.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        ExportButton.Visibility = _lastTargets.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        ExportButton.Visibility = Visibility.Visible;
+        ExportButton.IsEnabled = _lastTargets.Count > 0;
         StatusText.Text = failed == 0
             ? string.Format(Str("Chars.Written"), written)
             : string.Format(Str("Chars.WrittenFailed"), written, failed) + (firstError is null ? string.Empty : " · " + firstError);

@@ -86,6 +86,7 @@
     <sys:String x:Key="Worlds.Refreshed">Refreshed · {0}</sys:String>
     <sys:String x:Key="Chars.Export">Export for Android</sys:String>
     <sys:String x:Key="Chars.Exported">Exported {0} map(s) to {1}</sys:String>
+    <sys:String x:Key="Chars.ExportAndroidHint">Exported. Put the file on the Android device at: /storage/emulated/0/Android/data/com.and.games505.TerrariaPaid/Players/&lt;character&gt;/{0}</sys:String>
     <sys:String x:Key="Chars.ExportFailed">Export failed: {0}</sys:String>
     <sys:String x:Key="App.PreparingTitle">Preparing the engine</sys:String>
     <sys:String x:Key="App.PreparingBody">First launch unpacks the bundled engine (about 30 seconds). Please wait.</sys:String>

@@ -86,6 +86,7 @@
     <sys:String x:Key="Worlds.Refreshed">更新しました · {0}</sys:String>
     <sys:String x:Key="Chars.Export">Android 形式で書き出す</sys:String>
     <sys:String x:Key="Chars.Exported">{0} 件のマップを {1} に書き出しました</sys:String>
+    <sys:String x:Key="Chars.ExportAndroidHint">書き出しました。Android 端末では次の場所に置いてください：/storage/emulated/0/Android/data/com.and.games505.TerrariaPaid/Players/&lt;キャラクター&gt;/{0}</sys:String>
     <sys:String x:Key="Chars.ExportFailed">書き出しに失敗しました：{0}</sys:String>
     <sys:String x:Key="App.PreparingTitle">エンジンを準備しています</sys:String>
     <sys:String x:Key="App.PreparingBody">初回起動では同梱エンジンを展開します（約 30 秒）。しばらくお待ちください。</sys:String>
