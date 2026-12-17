@@ -3,11 +3,16 @@
 本项目遵循 [SemVer](https://semver.org/lang/zh-CN/)；0.x 阶段不承诺接口稳定。
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
-## 未发布
+## [0.1.2-Patch.1] - 2026-12-18
 
 ### 修复
 
 - **Windows 端世界列表乱码 + 点亮报 `world file is gone`**：中文系统下引擎子进程默认用 GBK 写 stdout，宿主按 UTF-8 读，中文世界名和中文 `.wld` 文件名全变乱码，再按乱码文件名找世界自然找不到。`engine_cli.py` 现在强制 UTF-8 输出，宿主也设 `PYTHONIOENCODING=utf-8`。
+
+### 变更
+
+- Windows `0.1.2-Patch.1`（FileVersion `0.1.2.1`）。
+- **Android 不动**：代码没改，沿用 `0.1.2`（versionCode 52），`TerraXaleid-0.1.2.apk` 文件名与版本都不换，原样放进本版发布。
 
 ## [0.1.2] - 2026-12-15
 
