@@ -26,6 +26,18 @@ import mapfmt  # noqa: E402
 import worldfmt  # noqa: E402
 
 
+def _force_utf8_stdio() -> None:
+    """Windows pipes default to the ANSI code page (cp936 …); the shell decodes UTF-8."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8")
+        except Exception:  # noqa: BLE001 - pytest capture objects may not support it
+            pass
+
+
+_force_utf8_stdio()
+
+
 def _emit(payload: dict) -> None:
     sys.stdout.write(json.dumps(payload, ensure_ascii=False) + "\n")
     sys.stdout.flush()

@@ -257,6 +257,7 @@ internal static class Engine
             StandardOutputEncoding = System.Text.Encoding.UTF8,
             StandardErrorEncoding = System.Text.Encoding.UTF8,
         };
+        info.EnvironmentVariables["PYTHONIOENCODING"] = "utf-8";
         info.ArgumentList.Add(Script);
         foreach (string arg in args) info.ArgumentList.Add(arg);
 
